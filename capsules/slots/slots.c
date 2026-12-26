@@ -1,6 +1,10 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 
 enum { ACTIVE = 27 + 36, CURSOR = ACTIVE + 4, SLOTS = CURSOR + 1, LIMIT = 64 };
 typedef struct { unsigned kind, count, meta; } stack;
@@ -47,8 +51,14 @@ static void click(stack *slot, stack *hand, bool right) {
 }
 
 int main(int argc, char **argv) {
+#ifdef _WIN32
+  /* The observed record ends in LF on every platform. */
+  const bool ready = _setmode(_fileno(stdout), _O_BINARY) >= 0;
+#else
+  const bool ready = true;
+#endif
   stack inventory[SLOTS] = {0};
-  if (argc != 3 + SLOTS) return 2;
+  if (!ready || argc != 3 + SLOTS) return 2;
   bool right = !strcmp(argv[1], "right");
   if (!right && strcmp(argv[1], "left")) return 2;
   const char *s = argv[2];
