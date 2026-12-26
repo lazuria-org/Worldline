@@ -1,4 +1,4 @@
-/* Judge of `sha256`. The answers are Python's. TinyCC builds the portable path and Clang the one with CPU
+/* Judge of `sha256`. The reference uses the JDK provider. TinyCC builds the portable path and Clang the one with CPU
  * instructions, so the same answers judge both. */
 #include "capsule.h"
 #include <capsule_c/judge.h>

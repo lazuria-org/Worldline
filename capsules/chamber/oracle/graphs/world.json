@@ -1,0 +1,14 @@
+{
+  "schema":1, "game":"b1.7.3", "variant":"vanilla",
+  "capsules":[
+    "climate", "ground", "caves", "land", "terrain", "slots", "transfer",
+    {"name":"lighting", "reads":["chunk"], "writes":["light"]},
+    {"name":"entities", "reads":["chunk","light"], "writes":["drops"]},
+    {"name":"pickup", "reads":["drops"], "writes":["cursor"]}
+  ],
+  "axes":{"position":["interior","edge"],"tick":["same","next"],"players":[1,2]},
+  "contracts":{
+    "light":{"capabilities":["placed"]},
+    "drops":{"capabilities":["inventory"],"material":"4:0"}
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "game": "b1.7.3",
+  "resource": "c.cells.world",
+  "actors": {
+    "flower": {"block":37, "trigger":"remove support", "effect":"item", "partners":["cells","play","day","drop"]},
+    "redstone_ore": {"block":73, "trigger":"use", "effect":"lit ore", "partners":["cells","play","day"]},
+    "sand": {"block":12, "trigger":"remove support", "effect":"fall", "partners":["cells","play","day"]},
+    "snow": {"block":78, "trigger":"remove support", "effect":"layer removed", "partners":["cells","play","day"]}
+  },
+  "axes": {"x":[8,15,-1,46], "height":[62,2,126], "wait":[0,2,3], "seed":[1,11]},
+  "weather": {"seed":[11,3], "raining":[1,0], "x":[8,-1,15], "ticks":[5,1]},
+  "edges": {"face":["x-","x+","z-","z+","y-","y+"], "action":["p","q","m","u"], "order":["inside first","outside first"]}
+}

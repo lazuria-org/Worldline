@@ -1,0 +1,9 @@
+{
+  "slots":    {"reads":["cursor"], "writes":["cursor"]},
+  "transfer": {"reads":["cursor"], "writes":["cursor"]},
+  "climate":  {"reads":[], "writes":["weather"]},
+  "ground":   {"reads":["weather"], "writes":["surface"]},
+  "caves":    {"reads":["surface"], "writes":["carved"]},
+  "land":     {"reads":["carved"], "writes":["chunk"]},
+  "terrain":  {"reads":["chunk"], "writes":["chunk.digest"]}
+}

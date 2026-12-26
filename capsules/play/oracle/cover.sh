@@ -9,16 +9,7 @@ c=capsules/$1 folder=$2 drawn=$(mktemp -d /dev/shm/cover-XXXXXX)
 trap 'rm -rf "$drawn"' EXIT
 mkdir -p "$folder" "$drawn/s"
 if [ -z "$(ls "$folder")" ] && [ -s "$c/cases.bin" ]; then
-  python3 - "$c/cases.bin" "$folder" <<'P'
-import struct, sys
-b, at, rows = open(sys.argv[1], "rb").read(), 0, []
-while at < len(b):
-    n = struct.unpack_from("<I", b, at)[0]
-    rows.append(b[at + 4:at + 4 + n])
-    at += 4 + n
-for i, s in enumerate(rows[1::2]):
-    open("%s/kept%03d" % (sys.argv[2], i), "wb").write(s)
-P
+  ./wl unpack "$c/cases.bin" "$folder"
 fi
 keep() { # asks, and only then replaces what was kept
   [ ! -e "$c/cases.bin" ] || mv "$c/cases.bin" "$drawn/before"
@@ -28,7 +19,7 @@ keep() { # asks, and only then replaces what was kept
   fi
 }
 keep
-python3 capsules/play/oracle/situations.py "$c" "${3:-300}" "${4:-1}" "$drawn/s"
+./wl situations "$c" "${3:-300}" "${4:-1}" "$drawn/s"
 ./capc shape "$c" --with "$drawn"/s/* > "$drawn/shown" || true
 grep "^  [>x]" "$drawn/shown" || { echo "nothing more to show"; exit 0; }
 sed -n 's/^  > .*: //p' "$drawn/shown" | while read -r f; do cp "$f" "$folder/drawn-${4:-1}-$(basename "$f")"; done

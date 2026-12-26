@@ -39,7 +39,7 @@ In what follows `capsules/flower` stands for the new one.
 2. Write a folder like `capsules/flower`: a contract with one function that teaches a world its blocks, the code, a
    judge with a `PALETTE` and `PLAY_JUDGE`, and `oracle/ask.sh`.
 3. Draw situations and look for differences:
-   `python3 capsules/play/oracle/situations.py capsules/flower 200 1 FOLDER`, then `./capc moment capsules/flower FOLDER/*`.
+   `./wl situations capsules/flower 200 1 FOLDER`, then `./capc moment capsules/flower FOLDER/*`.
    When one differs, cut it down and compare the text of `tank` with the text of the server.
 4. Write by hand the situations that chance does not reach, one per file in a folder outside the repository. Then
    `capsules/play/oracle/cover.sh flower FOLDER 300 1` draws more, adds the fewest that show decisions of your code nothing

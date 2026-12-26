@@ -2,13 +2,20 @@
 
 Start with the [b1.7.3 development guide](docs/toolchain.md). Worldline owns the game
 experiments, evidence and project guidance. Capsule C supplies the reusable tools.
-Use Linux or WSL, with the Capsule C checkout alongside this repository or set CAPSULE_C.
+Use Linux or WSL with JDK 21. Place Capsule C alongside this repository or set CAPSULE_C.
 
     ./wl doctor
     ./wl skills
     ./wl plan
     ./wl check
     ./wl simulate
+    ./wl compose --all
+    ./wl compose --calibrate
+    ./wl compose --suggest --auto climate ground caves land terrain
+    ./wl compose --moments --auto day snow --plan
+    ./wl compose --moments --auto flower sand --live
+    ./wl compose --graph world --plan
+    ./wl compose --graph terrain --all
     ./wl session
     ./wl coverage
     ./wl mods --calibrate
@@ -24,7 +31,7 @@ from the same launcher. Use the positional arguments of the original programs.
 
 ## Changing it
 
-Code is judged by Capsule C, expected beside this folder or at `CAPSULE_C`. It runs on Linux x64, WSL included.
+Set `JAVA_HOME` or put the JDK on `PATH`. Native commands like `fast` and `watch` start Capsule C directly.
 
 ```sh
 ./wl watch capsules/diff            # while you write: judged on every save
@@ -36,7 +43,7 @@ Only `NAME.c` is free to change. A judge or a contract changes in its own commit
 To add something, start with its contract and its judge. If it is a situation and not a behavior, it is data: it goes to
 `cases.bin` or is found by `./wl raw-echo`.
 
-Live checks use local game archives only. The comparator needs `WORLDLINE2`, a built checkout of version 2, and `JAVA_HOME`, a JDK 21. Offline checks replay recorded observations without Java.
+Live checks use local game archives only. The comparator needs `WORLDLINE2`, a built checkout of version 2, and `JAVA_HOME`, a JDK 21. The workbench needs JDK 21 for offline checks too. Only live runs launch the game.
 Use `./wl archive` with `WORLDLINE2_EVIDENCE` pointing to the reviewed Java 8 evidence checkout. The guide lists the local paths.
 The official server needs `WORLDLINE2` too, and `GAME_JDK`, the Java 8 its evidence was sealed with.
 Use `./wl raw-echo capsules/diff --audit` to recheck every answer. See [the comparator evidence](docs/diff-evidence.md)

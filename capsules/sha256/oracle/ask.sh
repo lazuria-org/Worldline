@@ -1,3 +1,6 @@
 #!/bin/bash
-# ask.sh SITUATIONS ANSWERS: SHA-256 by Python's hashlib. The first answer is the identity of who answered.
-exec python3 -I "$(dirname "$0")/hashes.py" "$1" "$2"
+# ask.sh SITUATIONS ANSWERS. Independent JDK provider, framed identity first.
+if [ -z "${JAVA_HOME:-}" ] && ! command -v java >/dev/null; then
+  JAVA_HOME=$HOME/.local/share/jdk/21
+fi
+exec "${JAVA_HOME:+$JAVA_HOME/bin/}java" "$(dirname "$0")/Hashes.java" "$1" "$2"
