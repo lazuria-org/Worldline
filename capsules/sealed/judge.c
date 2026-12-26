@@ -26,6 +26,15 @@ static cap_verdict table(cap_fn subject, char *why, size_t size) {
   return snprintf(why, size, "%zu cases, each with its own reason", sizeof CASE / sizeof *CASE), CAP_PASS;
 }
 
+/* Full receipt verification, including early exits for incomplete evidence. */
+static void work(cap_fn subject) {
+  const char *why = NULL;
+  for (size_t i = 0; i < sizeof CASE / sizeof *CASE; i++) {
+    const seal actual = ((sealed_fn)subject)(CASE[i].script, CASE[i].frozen, CASE[i].trace, &why);
+    if (actual != CASE[i].said) __builtin_trap();
+  }
+}
+
 static const cap_check CHECKS[] = {{"equivalence/table", "Compared", table}};
-static const cap_judge JUDGE = {.symbol = "sealed", .checks = CHECKS, .count = 1};
+static const cap_judge JUDGE = {.symbol = "sealed", .checks = CHECKS, .count = 1, .work = work, .units = 1};
 const cap_judge *capsule_judge(void) { return &JUDGE; }

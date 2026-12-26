@@ -59,6 +59,15 @@ static void starve(cap_fn take, int step) {
   if (step == 6) a.used = 60, ((str_fn)cap_symbol("arena_str"))(&a, "%s", "12345");
 }
 
+/* One batch resembles short records interleaved with copies of larger fields. */
+static void work(cap_fn subject) {
+  _Alignas(16) static char bytes[128 * 1024];
+  arena memory = {bytes, 0, sizeof bytes};
+  static const size_t sizes[] = {1, 15, 16, 17, 64, 255, 1024, 7};
+  for (size_t i = 0; i < 512; i++)
+    *(volatile char *)((take_fn)subject)(&memory, sizes[i % 8]) = (char)(i % 128);
+}
+
 static const cap_check CHECKS[] = {{"memory/pieces", "Compared", pieces}, {"memory/grows", "Compared", growing}, {"text/right", "Compared", texts}};
-static const cap_judge JUDGE = {.symbol = "arena_take", .checks = CHECKS, .count = 3, .starve = starve, .steps = 7};
+static const cap_judge JUDGE = {.symbol = "arena_take", .checks = CHECKS, .count = 3, .starve = starve, .steps = 7, .work = work, .units = 1};
 const cap_judge *capsule_judge(void) { return &JUDGE; }

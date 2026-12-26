@@ -15,6 +15,13 @@ static cap_verdict files(cap_fn map, char *why, size_t size) {
   return snprintf(why, size, "a file, an empty one, a folder and nothing"), CAP_PASS;
 }
 
+/* One cached read-only mapping and release of this small regular file. */
+static void work(cap_fn subject) {
+  const file mapped = ((map_fn)subject)(__FILE__);
+  if (!mapped.ok || !mapped.text.n || mapped.text.p[0] != '/') __builtin_trap();
+  ((void (*)(file))cap_symbol("file_unmap"))(mapped);
+}
+
 static const cap_check CHECKS[] = {{"file/right", "Compared", files}};
-static const cap_judge JUDGE = {.symbol = "file_map", .checks = CHECKS, .count = 1};
+static const cap_judge JUDGE = {.symbol = "file_map", .checks = CHECKS, .count = 1, .work = work, .units = 1};
 const cap_judge *capsule_judge(void) { return &JUDGE; }
