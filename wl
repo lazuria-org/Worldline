@@ -1,10 +1,43 @@
 #!/bin/sh
-# Java 21 runs the workbench. The game runs separately under GAME_JDK.
+# Native commands use Capsule C. The compatibility workbench needs Java 21.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 export CAPSULE_C="${CAPSULE_C:-$here/../capsule-c}"
 # Keep the native edit loop independent of the JVM.
 case "${1:-}" in
+  check|gate) "$here/capsules/replay/oracle/run.sh" || exit 2 ;;
+  diff|verify|ask|replay)
+    # Native paths do not start the Java 21 workbench. Only live probes use the game JVM.
+    t=$(mktemp -d /dev/shm/wl-native-XXXXXX) || exit 2
+    trap 'rm -rf "$t"' EXIT
+    case $1 in
+      diff|verify) name=wl ;;
+      *) name=$1 ;;
+    esac
+    "$CAPSULE_C/capc" build "$here/capsules/$name" "$t/$name" >&2 || exit 2
+    case $name in
+      wl) "$t/wl" "$@" ;;
+      ask)
+        shift
+        if [ "$#" -ge 2 ]; then mkdir -p -- "$1"; fi
+        "$t/ask" "$here/capsules/ask/oracle/server-b1.7.3.sh" "$@" ;;
+      replay)
+        if [ "$#" -ne 3 ] || [ "$3" != --live ] || [ -z "${WORLDLINE2:-}" ] || [ -z "${GAME_JDK:-}" ]; then
+          echo "usage: set WORLDLINE2 and GAME_JDK, then ./wl replay SUITE|--all --live" >&2
+          exit 2
+        fi
+        driver=$here/capsules/replay/oracle
+        if [ "$2" = --all ]; then
+          for table in "$driver"/history/*.tsv "$driver"/terrain.tsv "$driver"/world.tsv; do
+            suite=${table##*/}; suite=${suite%.tsv}
+            echo "replaying $suite" >&2
+            "$driver/run.sh" "$suite" "$t/replay" "$t"
+          done
+        else
+          "$driver/run.sh" "$2" "$t/replay" "$t"
+        fi ;;
+    esac
+    exit $? ;;
   raw-echo) shift; exec "$CAPSULE_C/capc" echo "$@" ;;
   lab)
     if [ "$#" -eq 1 ]; then
@@ -15,7 +48,7 @@ case "${1:-}" in
     exec "$CAPSULE_C/capc" "$@" ;;
 esac
 
-src=$here/capsules/chamber/oracle/tool
+src=$here/capsules/chamber/oracle/bridge
 if [ -z "${JAVA_HOME:-}" ]; then
   if command -v javac >/dev/null; then
     JAVA_HOME=$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")

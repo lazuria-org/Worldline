@@ -2,3 +2,9 @@ build/
 local/
 *.jar
 *.class
+*.trace
+*.trace.log
+*.mcr
+*.mca
+*.jfr
+hs_err_pid*.log

@@ -4,21 +4,19 @@ Use `./wl` from this checkout on Linux x64 or WSL. The launcher resolves the nei
 Capsule C checkout or `CAPSULE_C`. Changes to game evidence and game-specific decisions live
 here. The generic judges, skills and Lab have one owner in Capsule C. There is no installed
 service. Use JDK 21, Bash, Git, Clang, GCC and executable temporary storage under `/dev/shm`.
-C checks material balance, stack transfers and slot clicks. Java 21 plans experiments and
-evaluates observations. The pinned game runs in separate Java 8 processes selected by `GAME_JDK`.
+C compares traces, handles the server queue, checks material accounting and validates
+[replays](replay.md). The [Java 21 bridge](../capsules/chamber/oracle/bridge) retains older
+tooling and proof commands. The pinned game runs in separate processes selected by GAME_JDK.
 
-The launcher looks for the tooling JDK in `JAVA_HOME`, on `PATH`, then under
-`~/.local/share/jdk/21`. No package manager or daemon is required. A private directory
-under `/dev/shm` holds classes shared across worktrees. A lock protects the initial
-compilation. Saving a C source does not recompile Java. Native commands such as
-`fast`, `build` and `watch` start Capsule C directly.
+The launcher checks JAVA_HOME, PATH and the local JDK installation. It caches tool classes in
+a private directory under /dev/shm, keyed by source and JDK, with a build lock shared between
+worktrees. Native diff, verify, ask and replay commands bypass this compiler. The two live
+commands in that list still need the game JDK. The raw SHA-256 comparator oracle uses the JDK
+provider. Review the answer identity again when the provider or version changes.
 
-The Java sources in `capsules/chamber/oracle/tool` are the workbench and its tests.
-`./wl check` runs the checks without a test framework. Reproduce generated questions
-with `./wl situations capsules/flower 200 1 FOLDER`. Use a fresh folder. Extract the
-questions from a stored batch with `./wl unpack capsules/flower/cases.bin FOLDER`.
-The SHA-256 reference records the JDK provider and runtime version in the first frame.
-After changing the JDK, audit the stored answers and review any new identity separately.
+Use `./wl situations world 200 1 FOLDER` for deterministic exploratory questions. The folder
+must have unused output names. `./wl unpack FILE FOLDER` extracts questions from historical
+framed case files into an existing directory. Neither command grants evidence status.
 
 ## One working loop
 
@@ -32,8 +30,8 @@ After changing the JDK, audit the stored answers and review any new identity sep
 | Inspect a lockstep input | `./wl plan --script 0` |
 | Test the pilot, storage judge and conflict calibration | `./wl check` |
 | Run the composed chest experiment or its three negative controls | `./wl compose --all` and `./wl compose --calibrate` |
-| Look for new interactions in production C | `./wl compose --suggest` or `./wl compose --auto climate ground caves land terrain --suggest` |
-| Generate world Moments from the discovered graph | `./wl compose --moments --plan` or `./wl compose --moments --auto day snow --live` |
+| Look for new interactions in production C | `./wl compose --suggest` or `./wl compose --auto diff sealed --suggest` |
+| Select world Moments by subject | `./wl compose --moments --plan` or `./wl compose --moments --auto day snow --live` |
 | Discover interactions or prepare observations | `./wl compose --graph world --plan` and `./wl compose --graph world --template` |
 | Audit all scoped chest obligations | `./wl coverage` |
 | Check the official wire session | `./wl session` or `./wl session --live` |
@@ -60,7 +58,7 @@ separate them. An optimization winning a benchmark cannot promote itself.
 [The Moment](../capsules/chamber/oracle/chest.json) defines ordered actions, seed context,
 axes and one permanent regression. The server receives five units of item 4, metadata 0.
 Move the stack to a chest, close or disconnect, optionally request a save, reopen, claim,
-return to the hotbar and probe the slot again. Ticks 31–33, x coordinates 94–96, two storage
+return to the hotbar and probe the slot again. Ticks 31?33, x coordinates 94?96, two storage
 operations and three interactions give 54 combinations. The default greedy plan covers all 45
 value pairs in nine rows and includes a tenth directed regression. Pair coverage cannot establish
 higher-order coverage. The same seed and order reproduce the selection.
@@ -133,74 +131,36 @@ values. Reopening uses memory. Use `./wl session` for the separate wire and rest
 ## Finding interactions in C
 
     ./wl compose --suggest
-    ./wl compose --auto climate ground caves land terrain --suggest
-    ./wl compose --auto climate ground caves land terrain --plan
-    ./wl compose --auto climate ground caves land terrain --template --out /tmp/terrain-points.json
-    ./wl compose --auto climate ground caves land terrain --observations /tmp/terrain-points.json
+    ./wl compose --auto diff sealed --plan
+    ./wl compose --auto diff sealed --template --out /tmp/points.json
 
-`--suggest` gives a short review. `--auto` selects at least two local capsules, or all of
-them when no names follow. The scan uses Clang in syntax-only mode on copies in RAM.
-It reads the production translation units and their capsule headers. Judges, broken
-examples and game processes do not participate. The plan records source locations,
-input digests, calls and access hypotheses. Changing a selected implementation or an
-included capsule header invalidates the observation key. Use a fresh plan after edits.
+C discovery follows the declarations of active capsules. Source locations, shared arguments,
+and direct calls are hints to review. A shared buffer or type alone cannot establish a game
+interaction. Missing capsules or an incomplete scan keep the result unresolved. Changing a
+source invalidates its observation template. The inventory of C calls is independent of the
+[world test subjects](../capsules/chamber/oracle/world_moments.json).
 
-Start with `shared_arguments`. In `land_chunk`, `climate_area` and `ground_chunk`
-receive the address of the same `weather` variable. The next call to `caves_carve`
-shares the writable byte buffer from `ground_chunk`. That suggests a handoff and two
-write orders. Only one order occurs in the source. The other is an experiment.
-`related_calls` gives a call site between capsules with related contracts. A shared
-signature alone is weaker, especially for a broad type such as `world *`.
-
-The scanner considers named records passed by value or through one pointer, and
-records returned by value. A mutable pointer permits a write. A const pointer suggests
-a reader. Raw buffers need the same variable in consecutive calls in one block.
-The scanner does not follow aliases, infer callback targets, or prove a path executes.
-Indirect calls remain visible. A parse error or missing source returns 2 with a partial
-review and blocks recording and execution. A successful plan only means it was built.
-
-Registered experiments keep their original scope. Every inferred interaction needs
-external observations, even when the terrain comparison passes. For a reusable graph,
-replace `capsules` with `"discover":["climate","ground","caves","land","terrain"]`
-in a manifest and add `axes` and, where justified, `contracts` keyed by the resource
-names in the plan (for example `c.climate.weather`). The scanner never assigns game
-semantics such as conservation or a valid recipe delta. To keep only reviewed edges,
-declare those explicitly in a separate graph. No command edits the registry.
-
-## From contracts to playable Moments
+## From questions to playable Moments
 
     ./wl compose --moments --auto flower sand --plan --scripts /tmp/flower-sand
-    ./wl moment capsules/play /tmp/flower-sand/*
     ./wl compose --moments --auto day snow --live
     ./wl compose --moments --auto play cells --all --live
-    ./wl compose --moments --all --live --out /tmp/world-comparison.json
-    ./wl compose --moments --case 0 --plan
+    ./wl compose --moments --plan --all
+    ./wl replay world --live
 
-The [generator rules](../capsules/chamber/oracle/world_moments.json) associate one trigger
-and observable effect with each supported block. The planner uses the discovered world
-resource to select triggers and combine different blocks in neighboring cells. It tests
-both action orders, different delays, seeds, heights and chunk edges. A direct call from
-the day cycle to the snow support check also enables a weather experiment with and without
-precipitation. A shared type alone cannot select that experiment. When play calls the cell
-setter, the planner tries placement, metadata-preserving placement, changing metadata
-and use on the last valid cell and the first cell outside each of the six faces. It tries
-each operation in both orders.
+In Moment mode, `--auto` selects named subjects from the test catalog. The actors are
+flower, sand, redstone_ore and snow. Their partners include play, cells, day and drop.
+The day and snow pair adds weather questions. The play and cells pair checks both sides
+of the six boundaries of the observation volume. A subject name has no corresponding
+game implementation here.
 
-The pilot covers pairs of axis values per group. `--all` appends the remaining combinations.
-`--case N` uses the zero-based index in that expanded plan. Keep the same capsule selection
-and check the plan key when replaying. `--scripts` needs a fresh directory and writes only
-the raw questions. Their block indices are specific to the current play palette.
-
-Without `--live` the C tank runs twice, in opposite batch orders. Agreement alone leaves
-the result unresolved (exit 2). `--live` also asks the original server twice through the
-Java 8 tank. It checks the JAR and driver identity, exact checkpoint sequence, repeatability
-and complete trace equality. Each targeted effect must be visible at least once per group.
-A single dry control may therefore remain unresolved when replayed by itself.
-
-`--out` keeps the per-question trace digests. A difference includes the script, first
-divergent line, action, checkpoint, tick and field where identifiable. The verdict applies
-only to those traces. The plan lists other interactions under `outside`. No graph edge is
-certified by matching the public output. No command here updates the saved game answers.
+Planning emits questions only. `--scripts` needs an unused folder. Use `--case` with
+the same selection to repeat one case. The full plan reproduces the 1,224 reviewed
+scripts byte for byte. The native runner checks two official executions against the
+reviewed answers. The Moment driver also requires complete checkpoints and evidence
+of each requested effect somewhere in its group. A lone dry control can therefore
+remain unresolved. Without `--live`, execution reports missing game observations.
+See the [replay format and limits](replay.md).
 
 ## Declaring more than one chain
 
@@ -267,15 +227,11 @@ instrumentation. Keep the plan key, axes, interaction names and actor order inta
 
 ### Built-in scopes
 
-The vanilla chest adapter uses the seven checkpoints above. The vanilla terrain adapter
-builds the existing C program and runs its reviewed square and far-coordinate fixtures.
-It then compares a 3×3 square with nine fresh single-chunk processes in reverse order.
-`--all` compares 25×25 with 25 fresh 5×5 tiles, also in reverse tile order. `--live` asks
-the official Java 8 stage twice, once in each coordinate order, and checks the trace's
-16-hex-digit pre-growth hashes. The server stage has no mapped repeat here. The command
-does not freeze answers. These end-to-end comparisons cover the selected chains within
-their experiments. They cannot certify intermediate arrays, vegetation, lighting or loading
-order in a full world. Use plain `./wl compose` for chest fault injection and reduction.
+The chest adapter uses the seven checkpoints above. The terrain adapter checks a 3 by 3
+square, or a 25 by 25 square with `--all`, at seed 17320110707 on the official server.
+Its observation is the pre-growth digest for each chunk. This gives no verdict on later
+population, lighting or the individual stages in the declared planning graph.
+The separate full terrain replay also checks one far coordinate.
 
 ## Ask the game explicitly
 
@@ -324,7 +280,7 @@ an interrupted restore, not a power loss in the middle of a write.
 
 At each of 16 matching ticks the two sides report 27 chest slots, 36 player slots, four armor
 slots and the cursor independently. The `slots` program computes each click from the previous
-state. Indices 0–26 select the chest, 27–62 the player in hotbar-first order. Armor is read
+state. Indices 0?26 select the chest, 27?62 the player in hotbar-first order. Armor is read
 only. Stacks retain item, metadata and count. The model supports left and right clicks on
 compatible stacks of capacity 64, including swaps, splits and merges. The recorded game
 session uses left clicks. The other moves have local calibration cases. Shift-click routing,
@@ -373,11 +329,18 @@ against the two directories provided. It does not select an archive or fill gaps
 
 `./wl inventory` lists Beta 1.7.3 evidence by variant and domain, the prior mod-surface census
 and its most requested gaps. It reads adjacent digests and per-domain `traces.sha256` files.
-Counts describe available inputs. They cannot certify a mod, its JDK or any behavior. Zero
-is not a coverage claim for other evidence formats.
-`./wl inventory --mods lazuli-loader stationapi` computes the exact four-way intersection
-of script bytes for client and server. No common scripts means unresolved. A match establishes
-only input availability. Check the variant configuration, JDK and chosen property before use.
+The loader-only variant inherits inputs from vanilla. Its reviewed receipts cover 19
+server cases and 35 client cases. `loader_records` separates known answers, linked scripts,
+missing names, changed traces and inputs eligible for comparison. To link a record, verify
+the archived loader trace against its receipt and the script digest in that trace against
+the current vanilla script bytes. Only matching game JDKs can enter the comparison here.
+A new version of the receipt needs review. No link can substitute for a live test of the
+current loader.
+
+`./wl inventory --mods lazuli-loader stationapi` looks for common script inputs across
+vanilla, each variant and both together. It returns 2 when neither domain supplies a
+common input. A match describes availability. Confirm exact runtime, mod set and configuration
+in the actual experiment.
 
 ## From a registry to obligations
 

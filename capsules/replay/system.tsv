@@ -1,0 +1,6 @@
+qsort	places borrowed question keys in order to detect duplicates
+printf	writes one comparison summary
+stdout	receives frames or the summary
+fwrite	writes the framed request stream
+fflush	detects a late write failure
+ferror	detects a lost response

@@ -1,12 +1,34 @@
-# Worldline b1.7.3 development
+# Worldline 3 engineering agreement
 
-Repository artifacts are in English. Start with `./wl doctor` and the [guide](docs/toolchain.md).
-Read [the project skill](skills/worldline-c-idiomatic/SKILL.md) for game work.
-`./wl skills` locates the shared skills in the Capsule C checkout. Use c-best-practices when
-writing, c-review for reviews, c-port for a port, c-performance for measured work, capsule-design
-for a new boundary and echo-chamber for scenarios. Project evidence rules take precedence.
+Read [DESIGN.md](DESIGN.md), the [guide](docs/toolchain.md) and the
+[project skill](skills/worldline-c-idiomatic/SKILL.md). Run `./wl doctor` before work.
+Repository files are in English. This project tests the original game with and
+without changes. Preserve Worldline 2's drivers, research and recorded evidence.
 
-Use `./wl check` for the pilot and `./wl gate` for repository changes. Missing evidence stays visible.
-Keep judgments and changes to an existing candidate in separate commits. Explain judge changes
-in a `Judge:` trailer. Do not replace reference answers from a candidate or a failing run.
-The original archives, mod packs and raw session outputs stay outside Git.
+## Ownership
+
+- Put infrastructure in C capsules. Reusable harness, exploration and Lab changes
+  belong in Capsule C. Use `./wl skills` to find c-best-practices, c-review, c-port,
+  c-performance, capsule-design and echo-chamber.
+- Use Java for JVM integration, game probes and proof drivers. The Java 21 bridge
+  still handles legacy commands. Maintain compatibility while moving infrastructure
+  out of it. Do not add another planning, queue or comparison engine there.
+- Keep game and loader code in their respective projects. Add a scenario as data,
+  using the original game to answer it. Do not translate game methods into C or
+  restore the retired simulator from another worktree. Before reusing historical
+  work, review provenance and separate questions and adapters from game logic.
+- Record the artifact, JDK, driver, configuration, inputs and projection behind
+  each claim. Match runtime and input bytes before comparing. A candidate never
+  supplies its own expected answer. Missing or unstable evidence stays unresolved.
+  A production optimization must preserve reviewed behavior under its declared
+  profile and show a measured gain including transfer and synchronization costs.
+
+## Verification
+
+Use `./wl check` for the pilot and `./wl gate` for repository changes. Exercise the
+affected live suite when the official game is available. Keep existing candidate
+and judge changes in separate commits. Explain changed contracts, cases or judges
+in a `Judge:` trailer. Review changes to expected answers independently.
+Keep JARs, assets, decompiled sources, raw traces and saves outside Git.
+Preserve local work and private history. A passing gate measures behavior and
+repository rules. It does not establish redistribution rights.

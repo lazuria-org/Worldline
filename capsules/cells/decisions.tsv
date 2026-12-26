@@ -1,7 +1,0 @@
-if (!world_chunk(w, (to.x + from.x) / 2 >> 4, (to.z + from.z) / 2 >> 4)) return;	the server asks it too: without it boxes where nothing can be lit fill the list
-if (n >= MOST_BOXES) w->boxes.used = 0;	the server gives up on light at a million boxes, more than a judge can wait for
-if (w->does[old].removed) w->does[old].removed(w, s);	containers, leaves and wires will want to know; no block so far does
-if (!w->chunks.base) {	its memory is lent once and used again by the next world, or a long search would take it all
-if (s.y + 1 >= b->to.y) look_beside(	as the server does: one more box almost never changes the light that stays, and never made a difference we could find
-if (now > was) look_again(	as the server does: one more box almost never changes the light that stays, and never made a difference we could find
-if (y != now) look_again(	as the server does: one more box almost never changes the light that stays, and never made a difference we could find

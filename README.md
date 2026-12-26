@@ -1,52 +1,55 @@
 # Worldline 3
 
-Start with the [b1.7.3 development guide](docs/toolchain.md). Worldline owns the game
-experiments, evidence and project guidance. Capsule C supplies the reusable tools.
-Use Linux or WSL with JDK 21. Place Capsule C alongside this repository or set CAPSULE_C.
+Worldline tests Minecraft Beta 1.7.3 and changes to it. The official game runs the
+scenarios. Worldline records what happened and checks a candidate against reviewed
+evidence. It ships no game or mod archives.
+
+Start with the [architecture](DESIGN.md), the [command guide](docs/toolchain.md)
+or [replaying recorded questions](docs/replay.md). The target for new work is the
+original game with Lazuli Loader, with optional optimizations and mod packs.
+
+## Start locally
+
+Linux x64 or WSL, Bash, Clang, GCC, Git, JDK 21, an executable /dev/shm and the
+neighboring Capsule C checkout are required for the full offline pilot.
+Set CAPSULE_C if the checkout is elsewhere.
 
     ./wl doctor
-    ./wl skills
-    ./wl plan
     ./wl check
-    ./wl simulate
-    ./wl compose --all
-    ./wl compose --calibrate
-    ./wl compose --suggest --auto climate ground caves land terrain
-    ./wl compose --moments --auto day snow --plan
-    ./wl compose --moments --auto flower sand --live
-    ./wl compose --graph world --plan
-    ./wl compose --graph terrain --all
-    ./wl session
-    ./wl coverage
-    ./wl mods --calibrate
-    ./wl echo --plant
     ./wl gate
 
-The [design](DESIGN.md) tracks other domains. Existing trace and queue commands are available
-from the same launcher. Use the positional arguments of the original programs.
+The pilot includes a deliberate recipe conflict. Its detector passes by finding the
+conflict. A local gate can list unresolved work. Release requires ./wl gate --release.
+To run checks on the staged tree at commit time, enable the repository hook.
 
-    ./wl verify EVIDENCE TRACES
-    ./wl diff EXPECTED ACTUAL
-    ./wl ask KEPT SITUATION...
+    git config core.hooksPath .githooks
 
-## Changing it
+## Use existing evidence
 
-Set `JAVA_HOME` or put the JDK on `PATH`. Native commands like `fast` and `watch` start Capsule C directly.
+Set WORLDLINE2 to a built checkout with the game drivers, WORLDLINE2_EVIDENCE
+to the checkout with the reviewed Java 8 archive and GAME_JDK to its pinned JDK.
+Keep the game runtime separate from JAVA_HOME. See the [environment guide](docs/toolchain.md#ask-the-game-explicitly).
 
-```sh
-./wl watch capsules/diff            # while you write: judged on every save
-./wl gate                            # pilot plus repository check
-git config core.hooksPath .githooks   # once: refuses a commit that does not pass
-```
+    ./wl archive
+    ./wl inventory
+    ./wl doctor --live
+    ./wl replay terrain --live
+    ./wl replay world --live
 
-Only `NAME.c` is free to change. A judge or a contract changes in its own commit, with a line `Judge: why`.
-To add something, start with its contract and its judge. If it is a situation and not a behavior, it is data: it goes to
-`cases.bin` or is found by `./wl raw-echo`.
+The archive command checks existing vanilla receipts. Replay asks the original
+server again. Neither certifies a mod. The loader inventory distinguishes recorded
+cases, linked input bytes and Java runtime compatibility.
 
-Live checks use local game archives only. The comparator needs `WORLDLINE2`, a built checkout of version 2, and `JAVA_HOME`, a JDK 21. The workbench needs JDK 21 for offline checks too. Only live runs launch the game.
-Use `./wl archive` with `WORLDLINE2_EVIDENCE` pointing to the reviewed Java 8 evidence checkout. The guide lists the local paths.
-The official server needs `WORLDLINE2` too, and `GAME_JDK`, the Java 8 its evidence was sealed with.
-Use `./wl raw-echo capsules/diff --audit` to recheck every answer. See [the comparator evidence](docs/diff-evidence.md)
-for the difference between an independent evaluation and a targeted regression test.
+## Explore a change
 
-Worldline never contains Mojang JARs, assets or decompiled code.
+    ./wl plan
+    ./wl echo --plant
+    ./wl compose --calibrate
+    ./wl compose --moments --auto flower sand --plan
+    ./wl compose --moments --auto flower sand --case 0 --live
+    ./wl coverage
+
+Use separate commits for implementation and evidence changes. Record the reason
+for a judge change in a Judge trailer. Keep raw traces, local worlds and archives
+outside Git. This checkout contains private research history and has no public
+release clearance.
