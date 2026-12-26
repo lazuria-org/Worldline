@@ -1,0 +1,1 @@
+if ((g.pid = fork()) < 0) die("cannot start a process");	a system that refuses processes cannot be asked for in a test

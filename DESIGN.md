@@ -3,7 +3,8 @@
 Worldline runs the official Minecraft JARs, records what they do, and judges anything that claims to do the same.
 Version 3 is written from scratch in C. Version 2, in Java, is its oracle until version 3 replaces it.
 
-Status: comparing and verifying recorded server traces works. Everything under "Order of work" from step 2 on is a plan.
+Status: comparing and verifying server traces works, and so does asking the original server. Everything under "Order of
+work" from step 3 on is a plan.
 
 ## Where answers come from
 
@@ -19,6 +20,19 @@ Status: comparing and verifying recorded server traces works. Everything under "
 3. **The queue confirms in the background.** Suspicions first, then ground nobody explored, then a random sample of what looked fine. Without the sample, an error shared by the simulator and its judge would stay hidden.
 4. **Not judged is not passed.** Every report has three answers.
 5. **Nothing is judged twice.** Results are kept by the content of everything they depend on. Failures are never kept.
+
+### Asking the original game
+
+`ask` runs one process of the game per situation, in the order given, so whoever calls it decides what comes first. It uses the
+CPUs it is lent and runs behind everything else. What a game says stays in memory. Only the hash of its trace is kept, in a file named by who
+answered and what was asked, because traces have 1.5 to 39 MB and hashes are enough to tell that two sides agree. To see
+where they part, that one situation is played again.
+
+All 118 frozen server cases were asked this way and gave the frozen hash, in 9.5 minutes on 10 threads. The first attempt used Java 21 and
+got 40 of them wrong and 4 unanswered, so the Java that sealed the evidence is part of who answers.
+
+Still missing: asking a kept situation again as part of the random sample, to notice an original that does not repeat itself.
+Version 2 plays each case four times for that reason.
 
 Mods stay on the JVM at first: the same situation with mod A, with mod B and with both.
 
@@ -36,6 +50,7 @@ away and written again. The contract, the judge and the answers stay. A program 
 | `sealed` | whether a trace is the frozen one of its script |
 | `diff` | the first tick and field where two traces part |
 | `wl` | commands and reports |
+| `ask` | putting situations to the original game and keeping the answers |
 
 What a capsule depends on is read from its includes. There is no list to keep up to date.
 
@@ -89,7 +104,7 @@ Case `m1-world` on the official server JAR, one run of 7 seconds on a Ryzen 7 77
 | Step | Done when |
 | --- | --- |
 | 1. Compare and verify server traces | same report as version 2, every frozen server case verified. **Done** |
-| 2. Queue for the original game | a situation goes in and a kept answer comes out; a killed worker changes nothing |
+| 2. Queue for the original game | a situation goes in and a kept answer comes out; a killed worker changes nothing. **Done for the server** |
 | 3. Simulator: terrain | the 625 chunk hashes of `m1-world` |
 | 4. First moment of the game: an item in a chest | a planted error is found, confirmed by the JVM and kept as a situation |
 | 5. Mods: A, B, and both | a conflict between two mods is found without anyone writing its scenario |

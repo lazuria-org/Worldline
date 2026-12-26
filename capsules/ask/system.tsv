@@ -1,0 +1,24 @@
+memfd_create	holds what a game says without touching the disk
+fork	starts a game
+execl	turns the new process into the game
+prctl	the game stops if ask is gone
+dup2	gives the game its two outputs
+nice	the person using the computer comes first
+dprintf	says that the game could not run
+_exit	leaves the new process when it could not become the game
+snprintf	names what a game said
+close	lets go of what a game said
+memrchr	finds the last line of a log
+fopen	keeps an answer
+fprintf	keeps an answer
+fclose	finds out whether the answer was written
+rename	an answer appears whole or not at all
+waitpid	waits for the original to say who it is
+wait	waits for whichever game ends first
+sched_getaffinity	how many games run at once
+__sched_cpucount	how many games run at once
+flock	one ask at a time in a folder
+open	the folder to lock
+printf	writes the report
+stdout	where the report goes
+fflush	finds out whether the report was written
