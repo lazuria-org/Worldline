@@ -4,7 +4,7 @@ Records what the official Minecraft JARs do and judges anything that claims to d
 with Worldline 2 as its oracle. Early: [DESIGN.md](DESIGN.md) says what works and what is a plan.
 
 ```sh
-mkdir -p build && ./capc build capsules/wl build/wl   # the program
+./capc build capsules/wl build/wl     # the program
 build/wl verify EVIDENCE TRACES       # every frozen server case against recorded traces
 build/wl diff EXPECTED ACTUAL         # the first tick and field where two traces part
 ```
@@ -24,5 +24,7 @@ To add something, start with its contract and its judge. If it is a situation an
 `cases.bin` or is found by `./capc echo`.
 
 The oracle needs `WORLDLINE2`, a built checkout of version 2, and `JAVA_HOME`, a JDK 21. Everything else runs without Java.
+Use `./capc echo capsules/diff --audit` to recheck every answer. See [the comparator evidence](docs/diff-evidence.md)
+for the difference between an independent evaluation and a targeted regression test.
 
 Worldline never contains Mojang JARs, assets or decompiled code.
