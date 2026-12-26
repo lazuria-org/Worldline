@@ -37,7 +37,7 @@ static bool split_once(str s, str *head, str *rest) { /* split("\\s+", 2); false
 static str join(arena *a, tokens t) {
   size_t n = 0;
   for (int i = 0; i < t.n; i++) n += t.v[i].n + 1;
-  char *p = arena_take(a, n + 1), *w = p;
+  char *p = arena_take(a, n), *w = p;
   for (int i = 0; i < t.n; i++) {
     if (i) *w++ = ' ';
     memcpy(w, t.v[i].p, t.v[i].n), w += t.v[i].n;
@@ -170,10 +170,8 @@ static field_diff line_diff(arena *a, str unit, str x, str y) {
 typedef struct { char *p; size_t n; } writer;
 
 static void put(arena *a, writer *w, str s) { /* the report is the only thing growing in its own arena */
-  char *to = a->base + a->used;
-  if (s.n > a->size - a->used) die("the report does not fit in its arena");
-  memcpy(to, s.p, s.n);
-  a->used += s.n, w->n += s.n;
+  memcpy(arena_more(a, s.n), s.p, s.n);
+  w->n += s.n;
 }
 
 static void put_line(arena *a, writer *w, str key, str value) { put(a, w, key), put(a, w, value), put(a, w, S("\n")); }

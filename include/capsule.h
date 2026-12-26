@@ -2,6 +2,7 @@
 #ifndef CAPSULE_H
 #define CAPSULE_H
 #include <stddef.h>
+#include <stdint.h>
 
 typedef void (*cap_fn)(void);
 typedef enum { CAP_UNRESOLVED, CAP_PASS, CAP_FAIL } cap_verdict;
@@ -28,4 +29,13 @@ typedef struct {
 
 /* Every judge exports this. */
 const cap_judge *capsule_judge(void);
+
+/* An Echo Chamber (echo.c, optional) explores the situations of a capsule, as bytes that may be cut anywhere.
+ * It never says what is right: answers come from an oracle outside (ask.sh) and are kept in echo.bin. */
+typedef struct {
+  size_t (*moment)(int i, char *out, size_t room);                         /* where echoes start; 0: no more */
+  size_t (*vary)(uint64_t *random, char *s, size_t n, size_t room);        /* one change, in place; the new size */
+  size_t (*answer)(cap_fn subject, const char *s, size_t n, char *out, size_t room); /* all it answers, as bytes */
+} cap_echo;
+const cap_echo *capsule_echo(void);
 #endif

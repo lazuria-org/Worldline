@@ -3,7 +3,9 @@
 Worldline runs the official Minecraft JARs, records what they do, and judges anything that claims to do the
 same. Version 3 is a new implementation in C, designed from what version 2 measured. Version 2 is its oracle.
 
-Status: the first module (`trace`) works. The rest of this page is the plan.
+Status: the first modules (`diff`, `whole`) work. The rest of this page is the plan, and is older than two decisions that
+still have to be worked into it: everything is a capsule, and there will be a simulator of the game in C. The original
+game answers once per situation, answers are kept, the simulator only raises suspicions, and the JVM confirms them.
 
 ## What version 2 taught us
 

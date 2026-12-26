@@ -9,6 +9,27 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+/* Under AddressSanitizer an arena is out of bounds except for what was taken from it, with a gap between pieces. */
+#ifdef __has_feature
+#if __has_feature(address_sanitizer)
+#include <sanitizer/asan_interface.h>
+#define GAP 16
+#endif
+#endif
+#ifndef GAP
+#define GAP 0
+#define ASAN_POISON_MEMORY_REGION(p, n) ((void)(p), (void)(n))
+#define ASAN_UNPOISON_MEMORY_REGION(p, n) ((void)(p), (void)(n))
+#endif
+
+static void *lend(arena *a, size_t at, size_t n) {
+  const size_t left = a->size - at - n;
+  a->used = at + n;
+  ASAN_UNPOISON_MEMORY_REGION(a->base + at, n);
+  ASAN_POISON_MEMORY_REGION(a->base + at + n, left < 4096 ? left : 4096); /* enough to see a near miss */
+  return a->base + at;
+}
+
 _Noreturn void die(const char *fmt, ...) {
   va_list v;
   va_start(v, fmt);
@@ -23,13 +44,17 @@ arena arena_new(size_t reserve) {
   return (arena){m, 0, reserve};
 }
 
-void arena_free(arena *a) { munmap(a->base, a->size), *a = (arena){0}; }
+void arena_free(arena *a) { ASAN_UNPOISON_MEMORY_REGION(a->base, a->size), munmap(a->base, a->size), *a = (arena){0}; }
 
 void *arena_take(arena *a, size_t n) {
-  size_t at = (a->used + 15) & ~(size_t)15;
+  size_t at = (a->used + GAP + 15) & ~(size_t)15;
   if (at > a->size || n > a->size - at) die("out of arena: %zu of %zu bytes used, %zu more asked", a->used, a->size, n);
-  a->used = at + n;
-  return a->base + at;
+  return lend(a, at, n);
+}
+
+char *arena_more(arena *a, size_t n) {
+  if (n > a->size - a->used) die("out of arena: %zu of %zu bytes used, %zu more asked", a->used, a->size, n);
+  return lend(a, a->used, n);
 }
 
 str arena_str(arena *a, const char *fmt, ...) {

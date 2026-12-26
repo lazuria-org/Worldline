@@ -17,6 +17,7 @@ typedef struct { char *base; size_t used, size; } arena;
 arena arena_new(size_t reserve);              /* reserved now, paid for only when touched */
 void arena_free(arena *a);
 void *arena_take(arena *a, size_t n);         /* 16-byte aligned; ends the program when full */
+char *arena_more(arena *a, size_t n);          /* the n bytes right after the last ones, to grow a text */
 str arena_str(arena *a, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 #define STR_ARG(s) (int)(s).n, (s).p          /* for %.*s */
 
