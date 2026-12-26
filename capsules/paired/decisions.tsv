@@ -1,0 +1,2 @@
+if (clock_gettime(CLOCK_MONOTONIC, &t)) die("no monotonic clock");	The kernel cannot be asked to reject a valid clock and writable timestamp.
+if (child < 0) die("cannot start driver");	Exhausting host process slots would interfere with other work.

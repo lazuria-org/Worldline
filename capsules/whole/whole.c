@@ -16,17 +16,21 @@ static bool number(str s, size_t *n) {
   return true;
 }
 
-const char *whole(str t, str *script) {
-  enum { MAGIC = 17, HASH = 64 }; /* "lockstep-trace N\n", then "script " and the hash */
-  size_t said, lines = 0;
-  if (!str_starts(t, S("lockstep-trace ")) || t.n < MAGIC || t.p[15] < '1' || t.p[15] > '4' || t.p[16] != '\n') return "not a lockstep-trace 1 to 4";
-  const str second = {t.p + MAGIC, t.n - MAGIC};
-  if (!str_starts(second, S("script ")) || second.n < 7 + HASH + 1 || second.p[7 + HASH] != '\n') return "it does not name its script";
+const char *whole_body(str t, str *script) {
+  enum { HASH = 64, MIN_BODY = 78 }; /* script, its digest and LF, then at least end N and LF */
+  size_t said, lines = 1;
+  if (!str_starts(t, S("script ")) || t.n < 7 + HASH + 1 || t.p[7 + HASH] != '\n') return "it does not name its script";
   if (t.p[t.n - 1] != '\n') return "the last line has no end";
   const str last = last_line(t);
-  if (!str_starts(last, S("end ")) || !number((str){last.p + 4, last.n - 4}, &said)) return "no `end` line: the run was cut short";
+  if (t.n < MIN_BODY || !str_starts(last, S("end ")) || !number((str){last.p + 4, last.n - 4}, &said)) return "no `end` line: the run was cut short";
   for (size_t i = 0; i < t.n; i++) lines += t.p[i] == '\n';
   if (said != lines) return "the `end` line counts other lines";
-  *script = (str){second.p + 7, HASH};
+  *script = (str){t.p + 7, HASH};
   return NULL;
+}
+
+const char *whole(str t, str *script) {
+  if (!str_starts(t, S("lockstep-trace ")) || t.n < 17 || t.p[15] < '1' || t.p[15] > '4' || t.p[16] != '\n')
+    return "not a lockstep-trace 1 to 4";
+  return whole_body((str){t.p + 17, t.n - 17}, script);
 }

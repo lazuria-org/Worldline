@@ -1,0 +1,10 @@
+fork	starts a single proof driver
+execl	runs the configured JVM adapter
+_exit	stops the child if its adapter is absent
+clock_gettime	times wall duration on a monotonic clock
+access	rejects pre-existing traces
+wait4	collects child status and peak RSS
+printf	writes the paired observation
+stdout	receives the JSON observation
+fflush	detects output failure
+ferror	detects lost bytes
