@@ -197,6 +197,17 @@ final class Archive extends Tool {
       SERVER, "196bb5c47aa2cea2d1a17a203b9c1a36be2132bcc8b5a624a22a170b54343eba",
       CLIENT, "fe2719849af23427983693c997e7086c3270db6473b2dfa30b847de7319da382");
 
+  // The server recorder renames two files but keeps protocol-era identifiers in
+  // the receipts. These are the mappings in W2 CrossCheckVariants.checkLoaderNeutralVariants.
+  static String loaderStem(String domain, String name) {
+    if (!domain.equals(SERVER)) return name;
+    return switch (name) {
+      case "world-only" -> "m1-world";
+      case "generated-inputs" -> "m2-inputs";
+      default -> name;
+    };
+  }
+
   static Obj inherited(Path root, Path dir, String domain, String vanillaJdk,
       Map<String, String> seen) throws IOException {
     var records = shared(dir);
@@ -223,8 +234,9 @@ final class Archive extends Tool {
       String expected = records.get(name);
       require(name.matches("[a-zA-Z0-9_.-]+") && expected.equals(proof.s("case." + name)),
           "unknown or inconsistent loader record");
-      var script = scripts.resolve(name + ".script");
-      var trace = traces.resolve("lazuli-loader-" + name + ".trace");
+      var file = loaderStem(domain, name);
+      var script = scripts.resolve(file + ".script");
+      var trace = traces.resolve("lazuli-loader-" + file + ".trace");
       if (!Files.isRegularFile(script) || !Files.isRegularFile(trace)) missing.add(name);
       else if (!matches(script, trace, expected)) changed.add(name);
       else seen.put(hash(script), expected);

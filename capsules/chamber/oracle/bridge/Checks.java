@@ -148,6 +148,11 @@ class Checks extends Tool {
       String row = "example " + "b".repeat(64) + "\n";
       var shared = Files.writeString(t.at("traces.sha256"), row);
       eq(Archive.shared(t.dir), Map.of("example", "b".repeat(64)));
+      eq(Archive.loaderStem(Archive.SERVER, "world-only"), "m1-world");
+      eq(Archive.loaderStem(Archive.SERVER, "generated-inputs"), "m2-inputs");
+      eq(Archive.loaderStem(Archive.CLIENT, "world-only"), "world-only");
+      eq(Archive.loaderStem(Archive.CLIENT, "generated-inputs"), "generated-inputs");
+      eq(Archive.loaderStem(Archive.SERVER, "world-only-extra"), "world-only-extra");
       var seen = new HashMap<String, String>();
       var absent = Archive.inherited(t.dir, t.dir, Archive.SERVER, "unknown", seen);
       eq(absent.n("linked"), 0);

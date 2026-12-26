@@ -333,7 +333,10 @@ The loader-only variant inherits inputs from vanilla. Its reviewed receipts cove
 server cases and 35 client cases. `loader_records` separates known answers, linked scripts,
 missing names, changed traces and inputs eligible for comparison. To link a record, verify
 the archived loader trace against its receipt and the script digest in that trace against
-the current vanilla script bytes. Only matching game JDKs can enter the comparison here.
+the current vanilla script bytes. The server recorder uses filenames `m1-world` and
+`m2-inputs` for receipt IDs `world-only` and `generated-inputs`. Resolve these
+two server aliases before checking the bytes. Only matching game JDKs can enter
+the comparison here.
 A new version of the receipt needs review. No link can substitute for a live test of the
 current loader.
 

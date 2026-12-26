@@ -134,7 +134,7 @@ before choosing an optimization. The results cannot predict a native speedup.
 - [x] Keep the approved version 2 archive readable through `./wl archive`.
 - [x] Replay reviewed world, terrain and historical questions without a C game model.
 - [x] Separate loader receipts from available, comparable script inputs.
-- [ ] Restore the missing loader inputs and rerun client controls on the same JDK.
+- [ ] Rerun client controls on a common JDK and bind the results to reviewed inputs.
 - [ ] Verify the loader-only baseline, then benchmark a single independently switchable optimization.
 - [ ] Migrate bridge infrastructure under differential tests. Keep the JVM drivers.
 - [ ] Retire each version 2 dependency only after corresponding verdicts match.
