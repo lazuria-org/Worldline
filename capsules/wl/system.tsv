@@ -1,0 +1,10 @@
+scandir	lists the cases of a folder
+alphasort	in the same order every time
+pthread_create	judges cases at the same time
+pthread_join	waits for them
+snprintf	names files
+printf	writes the report
+stdout	where the report goes
+fflush	finds out whether the report was written
+stderr	where the usage goes
+fputs	writes the usage

@@ -1,0 +1,20 @@
+#!/bin/sh
+# Refuses a commit that Capsule C does not accept. Turn it on once: git config core.hooksPath .githooks
+# It judges a copy of what is being committed, not the folder, where other work may be going on.
+set -e
+if ! [ -e /proc/sys/fs/binfmt_misc/WSLInterop ] && command -v wsl.exe >/dev/null; then # Git for Windows
+  export MSYS_NO_PATHCONV=1
+  for linux in $(wsl.exe -l -q | tr -d '\0\r'); do # the default one may be Docker's, without a compiler
+    wsl.exe -d "$linux" -e sh -c 'command -v clang' >/dev/null 2>&1 || continue
+    exec wsl.exe -d "$linux" -e sh .githooks/commit-msg "$1" "$(cygpath -am "${GIT_INDEX_FILE:-.git/index}")"
+  done
+  echo "commit-msg: no Linux with Clang in WSL" >&2
+  exit 1
+fi
+if [ -n "$2" ]; then GIT_INDEX_FILE=$(wslpath "$2"); export GIT_INDEX_FILE; fi
+message=$(realpath "$1") GIT_DIR=$(git rev-parse --absolute-git-dir)
+copy=$(mktemp -d)
+trap 'rm -rf "$copy"' EXIT
+git checkout-index -a --prefix="$copy/"
+export GIT_DIR GIT_WORK_TREE="$copy"
+./capc repo "$copy" --commit "$message"

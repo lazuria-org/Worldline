@@ -26,7 +26,7 @@ static void blocks_portable(uint32_t h[8], const uint8_t *p, size_t count) {
   }
 }
 
-#if defined __x86_64__ && !defined __TINYC__
+#if defined __x86_64__ && !defined __TINYC__ && !defined _MSC_VER /* there the headers want these instructions everywhere */
 #include <cpuid.h>
 #include <immintrin.h>
 __attribute__((target("sha,sse4.1,ssse3"))) static void blocks_x86(uint32_t h[8], const uint8_t *p, size_t count) {
@@ -56,7 +56,7 @@ __attribute__((target("sha,sse4.1,ssse3"))) static void blocks_x86(uint32_t h[8]
 }
 static bool has_sha(void) {
   unsigned a, b = 0, c, d;
-  return __get_cpuid_count(7, 0, &a, &b, &c, &d) && (b >> 29 & 1) && __builtin_cpu_supports("sse4.1");
+  return __get_cpuid_count(7, 0, &a, &b, &c, &d) && (b >> 29 & 1); /* a CPU with these has SSE4.1 too */
 }
 #define HAS_X86 has_sha()
 #else
@@ -64,12 +64,13 @@ static bool has_sha(void) {
 #define HAS_X86 0
 #endif
 
-static sha256_hex run(str s, void (*blocks)(uint32_t *, const uint8_t *, size_t)) {
+sha256_hex sha256(str s) {
+  void (*const blocks)(uint32_t *, const uint8_t *, size_t) = HAS_X86 ? blocks_x86 : blocks_portable;
   uint32_t h[8] = {0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19};
   uint8_t tail[128] = {0};
   const size_t whole = s.n / 64, rest = s.n % 64, end = rest < 56 ? 64 : 128;
-  if (whole) blocks(h, (const uint8_t *)s.p, whole);
-  if (rest) memcpy(tail, s.p + whole * 64, rest);
+  blocks(h, (const uint8_t *)s.p, whole);
+  memcpy(tail, s.p + whole * 64, rest);
   tail[rest] = 0x80;
   for (int i = 0; i < 8; i++) tail[end - 1 - (size_t)i] = (uint8_t)((uint64_t)s.n * 8 >> 8 * i);
   blocks(h, tail, end / 64);
@@ -78,6 +79,3 @@ static sha256_hex run(str s, void (*blocks)(uint32_t *, const uint8_t *, size_t)
   out.hex[64] = 0;
   return out;
 }
-
-sha256_hex sha256_portable(str s) { return run(s, blocks_portable); }
-sha256_hex sha256(str s) { return run(s, HAS_X86 ? blocks_x86 : blocks_portable); }

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Capsule C, which judges this repository. CAPSULE_C says where it is.
+exec "${CAPSULE_C:-$(dirname "$0")/../capsule-c}/capc" "$@"

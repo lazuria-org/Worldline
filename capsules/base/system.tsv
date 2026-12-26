@@ -1,0 +1,7 @@
+mmap	reserves an arena
+vsnprintf	formats text into an arena
+stderr	where a refusal says why
+fputs	writes the refusal
+vfprintf	writes the refusal
+fputc	writes the refusal
+exit	a refusal ends the program

@@ -1,0 +1,1 @@
+ASAN_POISON_MEMORY_REGION(a->base + at + n, left < 4096 ? left : 4096); /* enough to see a near miss */	only under a sanitizer: it must not mark memory after the arena, and marking gigabytes would take seconds

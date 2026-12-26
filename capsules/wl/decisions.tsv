@@ -1,0 +1,1 @@
+for (int i = 0; i < THREADS; i++) if (pthread_create(&t[i], NULL, worker, &r)) die("cannot start a thread");	a system that refuses threads cannot be asked for in a test

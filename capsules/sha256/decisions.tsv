@@ -1,0 +1,1 @@
+void (*const blocks)(uint32_t *, const uint8_t *, size_t) = HAS_X86 ? blocks_x86 : blocks_portable;	a CPU without these instructions would stop: no machine here can show it

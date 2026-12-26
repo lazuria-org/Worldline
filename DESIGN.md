@@ -1,98 +1,104 @@
 # Worldline 3
 
-Worldline runs the official Minecraft JARs, records what they do, and judges anything that claims to do the
-same. Version 3 is a new implementation in C, designed from what version 2 measured. Version 2 is its oracle.
+Worldline runs the official Minecraft JARs, records what they do, and judges anything that claims to do the same.
+Version 3 is written from scratch in C. Version 2, in Java, is its oracle until version 3 replaces it.
 
-Status: the first modules (`diff`, `whole`) work. The rest of this page is the plan, and is older than two decisions that
-still have to be worked into it: everything is a capsule, and there will be a simulator of the game in C. The original
-game answers once per situation, answers are kept, the simulator only raises suspicions, and the JVM confirms them.
+Status: comparing and verifying recorded server traces works. Everything under "Order of work" from step 2 on is a plan.
 
-## What version 2 taught us
+## Where answers come from
 
-Measured on a Ryzen 7 7700, on 2026-12-26, with the case `m1-world` on the official server JAR (7 seconds, one run, sampling Java code only):
+```text
+  situation ──> simulator (C) ──> suspicion ──┐
+      │                                       ├──> queue ──> original game (JVM) ──> kept answer
+      └── unexplored ground, random sample ───┘                                          │
+                                                       judge <───────────────────────────┘
+```
+
+1. **Only the original game says what is right.** It answers once per situation, and the answer is kept with the identity of what gave it.
+2. **The simulator explores.** It is the game rewritten in C, cheap enough to try situations in bulk. A difference it finds is a suspicion, never a verdict.
+3. **The queue confirms in the background.** Suspicions first, then ground nobody explored, then a random sample of what looked fine. Without the sample, an error shared by the simulator and its judge would stay hidden.
+4. **Not judged is not passed.** Every report has three answers.
+5. **Nothing is judged twice.** Results are kept by the content of everything they depend on. Failures are never kept.
+
+Mods stay on the JVM at first: the same situation with mod A, with mod B and with both.
+
+## Everything is a capsule
+
+A capsule is a folder with a contract (`capsule.h`), an implementation and a judge. The implementation can be thrown
+away and written again. The contract, the judge and the answers stay. A program is a capsule too, judged from outside.
+
+| Capsule | Owns |
+| --- | --- |
+| `base` | borrowed text, arenas, how the program refuses |
+| `file` | reading a file without copying it |
+| `sha256` | the hash, with CPU instructions and without |
+| `whole` | whether a trace is complete |
+| `sealed` | whether a trace is the frozen one of its script |
+| `diff` | the first tick and field where two traces part |
+| `wl` | commands and reports |
+
+What a capsule depends on is read from its includes. There is no list to keep up to date.
+
+## What keeps this repository clean
+
+Versions 1 and 2 grew by adding. Version 2 reached 407,000 lines of Java, and its limits on file length were met by
+cutting classes into parts. So no rule here is a number of lines. Each one answers to something measured there.
+`./capc repo .` checks them all, and the commit hook refuses what it refuses.
+
+| What happened in version 2 | Rule |
+| --- | --- |
+| 1,312 files and 133,793 lines in one oracle folder: each scenario was a program | `known-files`: every file has a role, and a situation can only be data |
+| 13% of the code in blocks repeated in other files | `no-copies`: two functions that differ only in names are one |
+| Classes nobody used | `used`: every exported function has a user besides its judge |
+| Names such as `m423`, `tail`, `Part2` | `names`: a name says what the thing does |
+| Classes cut in pieces to fit a limit | `shape`: every decision must change an answer or save time |
+| Anything could reach anything | `one-direction`, `private` |
+| Errors swallowed | `system.tsv`: every system function a capsule calls is listed with its reason |
+| Pages that described what was gone | `pages`: a page points only to what exists |
+| Rules changed together with the code they judged | `rules-apart`: separate commits, and a line that says why |
+
+A capsule's own limits are its records: time, stack and the planted defects its judge does not notice. They were
+measured, not chosen, and `capc record` only accepts better ones.
+
+**What the rules do not see:** copied blocks inside different functions, a bad idea that is well judged, and a judge
+that is wrong in the same way as the code.
+
+## What version 2 taught us about speed
+
+Case `m1-world` on the official server JAR, one run of 7 seconds on a Ryzen 7 7700, sampling Java code only:
 
 | Where the time goes | Share of samples |
 | --- | --- |
 | Preparing the terrain before the first tick | 51% |
 | Worldline itself: comparing chunks, summaries, text | 41% |
-| The game's ticks, the part we came for | 6% |
+| The game's ticks | 6% |
 
-- A full verify of the main suites takes about 1.7 hours and 4 CPU-hours (version 2's own figure). Almost all of it is game processes, not the tools around them.
-- 100 of 105 server cases prepare a 196-block area around the spawn, and all 105 use only 8 world seeds. Sharing the world seed is not enough to share the prepared world. Of 103 cases with the same world seed, area and 625 chunks (newer checkout, 118 cases), 94 had different prepared terrain, and two cases differed in 198 chunks at the median. Most chunks have 2 to 5 versions. A checkpoint therefore pays when many variations start from **one** case, not across the cases that exist.
-- Version 2 is 407,000 lines of Java. Each game version has two drivers (official and mapped names) that repeat the same calls.
+- Observing from C inside the JVM can remove at most the 41%, which is about 1.7 times faster. It helps, but it does not give scale. The simulator is there for scale.
+- Prepared terrain is hard to share. Of 103 cases with the same seed and area, 94 had different terrain, and two cases differed in 198 of 625 chunks at the median. A checkpoint pays when many variations start from one case.
+- A full verify of the main suites takes about 1.7 hours, by version 2's own figure. Almost all of it is game processes.
 
-Rewriting only the tools would make a small part faster. The gain is in how the game is run and observed.
+## Principles of the code
 
-## Principles
-
-1. **Version 2 is the oracle until version 3 replaces it.** A module is done when it gives the same bytes and the same verdicts, on real evidence and on damaged evidence.
-2. **The official JARs are still the only truth.** Version 3 never becomes evidence for itself.
-3. **One observer.** The same C code reads the official game and a candidate. Today each side writes its own trace, so each side can be wrong in its own way.
-4. **Names are data.** A game version is a table of names and layouts, not a new set of classes.
-5. **Nothing is judged twice.** Results are kept by the content of everything they depend on. Failures are never kept.
-6. **Not judged is not passed.** Every report has three answers.
-7. **Memory is lent.** Arenas and mapped files, no hidden allocation. See `src/base.h`.
-8. **Fast paths have a base.** Every use of CPU instructions has a portable version that judges it.
-
-## Architecture
-
-```text
-  official JVM ── agent (C, JVMTI) ──┐
-                                     ├── observer ── events ── codec ── store
-  candidate ── state interface ──────┘                 │
-                                                       └── judge ── report
-  supervisor: queue, workers, slots, time limits, one timing at a time
-```
-
-| Module | Owns | Knows nothing about |
-| --- | --- | --- |
-| `base` | slices, arenas, mapped files | everything else |
-| `sha256`, later other kernels | one pure function each, as Capsule C capsules | files, games |
-| `trace` | the text format, whole or broken, where two traces part | how a trace was made |
-| `store` | evidence, PINs, results by content | what the evidence means |
-| `observe` | from game state to events: changed cells, entities, digests | whose state it is |
-| `agent` | loading into the official JVM, seeding randomness, calling the game | the format of a trace |
-| `run` | processes, queue, limits, replacing the dead | domains |
-| `wl` | commands and reports | how anything is done |
-
-A module depends only on the ones above it. A domain (server, client, terrain, saves, wire) is a table of names,
-inputs and observations over these modules, not a program of its own.
-
-### The agent
-
-The JVM loads native agents. One in C can rewrite classes as they load, call the game by name and read its
-arrays without copying them to Java objects. It would replace the Java agent, the drivers and the observer.
-This is the largest bet of the design and comes with a test: `m1-world`, same hash, less time.
-
-### The state interface
-
-A candidate exposes its state (chunks, entities, scheduled ticks, random states) through a small C header, or
-through shared memory when it runs in another process. It no longer has to reproduce Worldline's text. Candidates
-that already write traces keep working.
-
-### The format
-
-Text traces stay as they are: their hashes are the evidence. Inside, events are binary and the text is
-generated from them, so the frozen hashes still judge every step.
+- **Memory is lent.** Arenas and mapped files. No allocation hidden inside a function.
+- **Fast paths have a base.** Code that uses CPU instructions has a portable version that judges it.
+- **Text traces stay as they are.** Their hashes are the evidence.
+- **Names of the game are data.** A game version is a table of names and layouts, not a new set of files.
 
 ## Order of work
 
-Each step ends with something version 2 can judge.
-
 | Step | Done when |
 | --- | --- |
-| 1. `trace`: verify and compare | same report as version 2 on thousands of damaged pairs; every frozen case verified. **Done for the server domain** |
-| 2. `store`: manifest and PINs | same answer as version 2 on all 51 entries, and on altered copies |
-| 3. `agent` and `observe`, server domain | every frozen server case has the frozen hash, in less time |
-| 4. Reusing prepared worlds | the same hashes with preparation skipped, or a written reason why it cannot be |
-| 5. `run` | the server suite in one command; a killed worker changes nothing |
-| 6. State interface, with a first candidate | a planted error is found at its exact tick and field |
-| 7. Client, terrain, saves, wire, protocol, rendering | as step 3, one domain at a time |
-| 8. Version 2 retires | both ran side by side on every entry, and no verdict differed |
+| 1. Compare and verify server traces | same report as version 2, every frozen server case verified. **Done** |
+| 2. Queue for the original game | a situation goes in and a kept answer comes out; a killed worker changes nothing |
+| 3. Simulator: terrain | the 625 chunk hashes of `m1-world` |
+| 4. First moment of the game: an item in a chest | a planted error is found, confirmed by the JVM and kept as a situation |
+| 5. Mods: A, B, and both | a conflict between two mods is found without anyone writing its scenario |
+| 6. Client, saves, wire, protocol, rendering | one domain at a time, each judged by version 2 |
+| 7. Version 2 retires | both ran side by side on every entry, and no verdict differed |
 
 ## Open questions
 
-- Can a prepared world be restored into a new JVM faster than it is generated? CRIU, CRaC and restoring the game's own state from the agent are the candidates.
-- Does version 3 keep the mapped twin? It exists to catch errors of the driver. One observer and one table of names may need another safeguard.
+- How does a prepared world get into a new JVM faster than it is generated?
+- Does version 3 keep version 2's second driver, with mapped names? It exists to catch errors of the first.
 - Which systems are supported besides Linux x64?
 - License, and whether the repository is public.

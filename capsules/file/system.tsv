@@ -1,0 +1,5 @@
+open	reads files
+close	reads files
+fstat	tells a file from a folder, and its size
+mmap	maps a file
+munmap	gives it back

@@ -1,87 +1,50 @@
-/* Judge of `diff`. Locked. The answers in cases.bin were written by Worldline 2 (tests/oracle.sh). */
+/* Judge of `diff`. Worldline 2 gave the answers in cases.bin and echo.bin. A situation is the expected trace, a NUL and
+ * the actual one. */
 #include "capsule.h"
-#include "../../include/capsule.h"
+#include <capsule_c/judge.h>
 #include <stdio.h>
-#include <stdlib.h>
-#include <sys/mman.h>
 
 typedef str (*diff_fn)(arena *, str, str, str, str, bool *);
-enum { ROOM = 1 << 22, WORK = 1 << 20 };
-static file cases;
-static char *end_of[2]; /* the page after each of these faults */
-static char work_x[WORK], work_y[WORK];
-static size_t work_n;
+enum { ROOM = 1 << 16, WORK = 1 << 20, ENTITY = 25 };
 
-static char *fence(void) {
-  char *m = mmap(NULL, ROOM + 4096, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-  if (m == MAP_FAILED || mprotect(m + ROOM, 4096, PROT_NONE)) abort();
-  return m + ROOM;
+static size_t answer(cap_fn subject, const char *s, size_t n, char *out, size_t room) {
+  static char *fence, *memory;
+  if (!fence) fence = cap_fence(ROOM), memory = cap_fence(1 << 22) - (1 << 22);
+  const char *cut = memchr(s, 0, n);
+  const size_t first = cut ? (size_t)(cut - s) : n;
+  arena a = {memory, 0, 1 << 22};
+  bool matched = false;
+  memcpy(fence - first, s, first);
+  const str r = ((diff_fn)subject)(&a, S("left"), (str){fence - first, first}, S("right"), cut ? (str){cut + 1, n - first - 1} : S(""), &matched);
+  if (matched != (r.n > 49 && !memcmp(r.p + 49, "MATCH", 5))) return (size_t)snprintf(out, room, "right report, wrong answer");
+  memcpy(out, r.p, r.n < room ? r.n : room);
+  return r.n < room ? r.n : room;
 }
 
-static str take(size_t *at) {
-  uint32_t n;
-  memcpy(&n, cases.text.p + *at, 4);
-  const str s = {cases.text.p + *at + 4, n};
-  *at += 4 + (size_t)n;
-  return s;
+/* A trace of entities, and the same with another value in every line from `from` on. Returns its length. */
+static size_t trace(char *x, char *y, size_t size, size_t from) {
+  size_t n = (size_t)snprintf(x, size, "lockstep-trace 1\nt 1 time=0\n");
+  memcpy(y, x, n);
+  for (; n + ENTITY <= size; n += ENTITY) memcpy(x + n, "e 7 Item 0 0 0 0 0 rng=1\n", ENTITY), memcpy(y + n, n < from ? x + n : "e 7 Item 0 0 0 0 0 rng=2\n", ENTITY);
+  return n;
 }
 
-static str against_the_fence(int side, str s) {
-  if (s.n > ROOM) abort();
-  if (s.n) memcpy(end_of[side] - s.n, s.p, s.n);
-  return (str){end_of[side] - s.n, s.n};
-}
-
-static cap_verdict same_as_worldline_2(cap_fn subject, char *why, size_t size) {
-  arena a = arena_new(1 << 26);
-  int n = 0;
-  if (!cases.ok || !cases.text.n) return snprintf(why, size, "no cases.bin"), CAP_UNRESOLVED;
-  for (size_t at = 0; at < cases.text.n; n++, a.used = 0) {
-    bool matched = false;
-    const str x = against_the_fence(0, take(&at)), y = against_the_fence(1, take(&at)), want = take(&at);
-    const str got = ((diff_fn)subject)(&a, S("left"), x, S("right"), y, &matched);
-    size_t i = 0;
-    while (i < want.n && i < got.n && want.p[i] == got.p[i]) i++;
-    if (i < want.n || i < got.n) return snprintf(why, size, "case %d: the reports part at byte %zu of %zu", n, i, want.n), CAP_FAIL;
-    if (matched != (memcmp(want.p + 49, "MATCH", 5) == 0)) return snprintf(why, size, "case %d: right report, wrong answer", n), CAP_FAIL;
-  }
-  arena_free(&a);
-  return snprintf(why, size, "%d damaged pairs, same reports", n), CAP_PASS;
-}
-
-static void work(cap_fn subject) { /* a long trace whose last tenth has one wrong byte */
-  arena a = arena_new(1 << 24);
+static void work(cap_fn subject) { /* long traces that part in their last line */
+  static char x[WORK], y[WORK];
+  static size_t n;
+  static arena a;
   bool matched;
-  ((diff_fn)subject)(&a, S("left"), (str){work_x, work_n}, S("right"), (str){work_y, work_n}, &matched);
-  arena_free(&a);
+  if (!n) n = trace(x, y, WORK, WORK - 2 * ENTITY), a = arena_new(1 << 22);
+  a.used = 0, ((diff_fn)subject)(&a, S("left"), (str){x, n}, S("right"), (str){y, n}, &matched);
 }
 
 static void starve(cap_fn subject, int step) { /* the longest report there is, in 0 bytes, then 16, 64, 144... */
-  static const char x[] = "lockstep-trace 1\nt 1 time=0\n", y[] = "lockstep-trace 1\nt 1 time=1\n";
-  static char many_x[4096], many_y[4096];
-  size_t n = 0;
+  static char x[1100], y[1100];
+  const size_t n = trace(x, y, sizeof x, 0), room = (size_t)step * (size_t)step * 16;
   bool matched;
-  memcpy(many_x, x, sizeof x), memcpy(many_y, y, sizeof y), n = sizeof x - 1;
-  for (int i = 0; i < 40; i++, n += 25) memcpy(many_x + n, "e 7 Item 0 0 0 0 0 rng=1\n", 25), memcpy(many_y + n, "e 7 Item 0 0 0 0 0 rng=2\n", 25);
-  arena a = {end_of[0] - (size_t)step * (size_t)step * 16, 0, (size_t)step * (size_t)step * 16};
-  ((diff_fn)subject)(&a, S("left"), (str){many_x, n}, S("right"), (str){many_y, n}, &matched);
+  arena a = {cap_fence(room) - room, 0, room};
+  ((diff_fn)subject)(&a, S("left"), (str){x, n}, S("right"), (str){y, n}, &matched);
 }
 
-static const cap_check CHECKS[] = {{"equivalence/worldline-2", "Compared", same_as_worldline_2}};
-static const cap_judge JUDGE = {.symbol = "diff", .checks = CHECKS, .count = 1, .work = work, .units = 1, .starve = starve, .steps = 56};
-
-const cap_judge *capsule_judge(void) {
-  char path[600];
-  snprintf(path, sizeof path, "%.*s/cases.bin", (int)(strrchr(__FILE__, '/') - __FILE__), __FILE__);
-  cases = file_map(path), end_of[0] = fence(), end_of[1] = fence();
-  for (size_t at = 0; at < cases.text.n && work_n < WORK;) {
-    const str x = take(&at), y = take(&at), want = take(&at);
-    (void)y, (void)want;
-    if (x.n < 200 || memchr(x.p, '\r', x.n)) continue;
-    const size_t n = x.n < WORK - work_n ? x.n : WORK - work_n;
-    memcpy(work_x + work_n, x.p, n), work_n += n;
-  }
-  memcpy(work_y, work_x, work_n);
-  if (work_n) work_y[work_n / 10 * 9] ^= 1;
-  return &JUDGE;
-}
+static const cap_judge JUDGE = {.symbol = "diff", .work = work, .units = 1, .starve = starve, .steps = 56, .answer = answer};
+const cap_judge *capsule_judge(void) { return &JUDGE; }
