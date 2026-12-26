@@ -15,10 +15,10 @@ static cap_verdict files(cap_fn map, char *why, size_t size) {
   return snprintf(why, size, "a file, an empty one, a folder and nothing"), CAP_PASS;
 }
 
-/* One cached read-only mapping and release of this small regular file. */
+/* The RAM-hosted runner is independent of the checkout filesystem. */
 static void work(cap_fn subject) {
-  const file mapped = ((map_fn)subject)(__FILE__);
-  if (!mapped.ok || !mapped.text.n || mapped.text.p[0] != '/') __builtin_trap();
+  const file mapped = ((map_fn)subject)("/proc/self/exe");
+  if (!mapped.ok || !str_starts(mapped.text, S("\177ELF"))) __builtin_trap();
   ((void (*)(file))cap_symbol("file_unmap"))(mapped);
 }
 

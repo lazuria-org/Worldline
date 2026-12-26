@@ -25,8 +25,8 @@ The [client list](../capsules/paired/oracle/client.tsv) and
 vanilla script stems and script digests. Both sides get a private copy of the
 same verified input. The loader PIN, game identity checks, prepared class files,
 launcher, compiler output, JDK identities, machine and runtime flags travel with
-each batch through its profile and identity files. The launcher checks the driver
-snapshot again after all children exit. Keep the whole directory together.
+each batch through its profile and identity files. The launcher snapshots the adapter files in RAM and checks the driver
+identity again after all children exit. Keep the whole directory together.
 This is local experimental evidence. The historical inventory and freeze
 receipts keep their original meanings.
 
@@ -80,6 +80,6 @@ unbounded input sizes remain outside the models.
 | wl | Selection of .script directory entries through 16 bytes |
 
 Performance checks for base, file and sealed time a batch of 512 aligned
-allocations with writes, one warm read-only mapping and release, and one pass
+allocations with writes, one warm read-only mapping and release of the RAM-hosted runner, and one pass
 through the seal judge's case table respectively. A command-line program has
 no in-process timing workload in Capsule C. Its missing record remains open.

@@ -43,7 +43,11 @@ case "${1:-}" in
           echo "usage: see ./wl $1 --help" >&2
           exit 2
         fi ;;
-      paired) shift; "$here/capsules/paired/oracle/run.sh" "$t/paired" "$@" ;;
+      paired)
+        shift
+        # A long batch must keep the same adapters and inputs while the checkout changes.
+        cp -R "$here/capsules/paired/oracle" "$t/oracle" || exit 2
+        "$t/oracle/run.sh" "$t/paired" "$@" ;;
       ask)
         shift
         if [ "$#" -ge 2 ]; then mkdir -p -- "$1"; fi

@@ -58,8 +58,9 @@ done < "$here/$WL_DOMAIN.tsv"
   cat cases
 } >> "$WL_REPORT/profile"
 identity() {
-  sha256sum paired batch.sh game.sh "$pin" "$here/$WL_DOMAIN.tsv" "$jdk/release" "$jdk/bin/java" "$JAVA_HOME/release"
-  sha256sum "$JAVA_HOME/bin/java" "$JAVA_HOME/lib/server/libjvm.so" "$here/$probe.java"
+  (cd "$here" && sha256sum run.sh "$WL_DOMAIN.tsv" "$probe.java")
+  sha256sum paired batch.sh game.sh "$pin" "$jdk/release" "$jdk/bin/java" "$JAVA_HOME/release"
+  sha256sum "$JAVA_HOME/bin/java" "$JAVA_HOME/lib/server/libjvm.so"
   if [[ $WL_DOMAIN == server ]]; then sha256sum "$jdk/jre/lib/amd64/server/libjvm.so"; fi
   find runner .worldline -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum
 }
