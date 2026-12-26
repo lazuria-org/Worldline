@@ -48,7 +48,8 @@ The first three rows describe the intended ownership. The [bridge](capsules/cham
 preserves previously tested commands until replacements in C meet the same
 positive and negative controls. Migrate one command at a time. Compare stdout,
 exit code and unresolved behavior before removing an adapter. Bash bootstraps
-the tools. The Java 8 game process stays separate from Java 21 tooling.
+the tools. The server probes keep the Java 8 game process separate from Java 21 tooling.
+The [paired client](docs/baseline.md) uses Java 21 for both launches to satisfy the loader.
 
 The simulator is retired. Its earlier implementation remains in private history.
 The [replay library](docs/replay.md) preserves its independently observed
@@ -86,6 +87,8 @@ away and written again. The contract, the judge and the answers stay. A program 
 | `wl` | commands and reports |
 | `ask` | putting situations to the original game and keeping the answers |
 | `replay` | framed batches, reversed execution order and reference answer checks |
+| `questions` | deterministic situation generation, seeded sampling and question extraction |
+| `paired` | repeated original and loader launches, trace agreement and process measurements |
 | `chamber` | material balance at a settled observation and the experiment adapters |
 | `slots` | full stack identity for a chest, player and cursor under left and right clicks |
 
