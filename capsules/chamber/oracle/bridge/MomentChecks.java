@@ -234,21 +234,22 @@ final class MomentChecks extends Checks {
 
   static void generatorCompatibility() throws Exception {
     try (var tmp = new Temp()) {
-      var generator = new Situations(Path.of("world"));
-      var dir = tmp.at("questions");
-      generator.generate(2, 1, dir);
+      var generator = build(tmp, "questions");
+      var palette = Tank.DRIVER.resolve("tank/palette");
+      var dir = Files.createDirectory(tmp.at("generated"));
+      run(10, generator, "situations", palette, 2, 1, dir).ok();
       eq(
           hash(dir.resolve("00000")),
           "8461bc91f154b7751089a9ab8815fc4eaa27f608cd70ac26dc82a907fbd3e241");
-      rejects(() -> generator.generate(1, 2, dir));
+      eq(run(10, generator, "situations", palette, 1, 2, dir).code(), 2);
       var cases = Files.write(tmp.at("cases"), framed("oracle", "a", "answer", "b", "answer"));
       var out = Files.createDirectory(tmp.at("kept"));
-      Situations.unpack(cases, out);
+      run(10, generator, "unpack", cases, out).ok();
       eq(read(out.resolve("kept000")), "a");
       eq(read(out.resolve("kept001")), "b");
-      rejects(() -> Situations.unpack(cases, out));
+      eq(run(10, generator, "unpack", cases, out).code(), 2);
       Files.write(cases, framed("oracle", "unpaired"));
-      rejects(() -> Situations.unpack(cases, out));
+      eq(run(10, generator, "unpack", cases, out).code(), 2);
     }
   }
 

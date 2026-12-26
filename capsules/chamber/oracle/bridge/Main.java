@@ -21,6 +21,9 @@ public final class Main extends Tool {
           "record",
           "lab",
           "raw-echo",
+          "baseline",
+          "situations",
+          "unpack",
           "replay");
   static final List<String> PROGRAMS = List.of("diff", "verify", "ask");
 
@@ -145,16 +148,6 @@ public final class Main extends Tool {
                 command.equals("grade"), Path.of(args.getFirst()), Path.of(args.getLast())));
       case "cycle":
         return Evaluation.cycle();
-      case "situations":
-        new Situations(Path.of(args.getFirst()))
-            .generate(
-                Integer.parseInt(args.get(1)),
-                Long.parseLong(args.get(2)),
-                Path.of(args.getLast()));
-        return 0;
-      case "unpack":
-        Situations.unpack(Path.of(args.getFirst()), Path.of(args.getLast()));
-        return 0;
       case "archive":
         return report(Archive.verify());
       case "inventory":
@@ -264,6 +257,7 @@ public final class Main extends Tool {
       System.out.println("Worldline b1.7.3 development and evidence. See docs/toolchain.md.");
       for (var k : new TreeSet<>(Options.USAGE.keySet()))
         System.out.println("  ./wl " + k + " " + Options.USAGE.get(k));
+      System.out.println("  ./wl baseline client|server --live NEW_FOLDER [JOBS [CASE]]");
       System.out.println("Native commands  " + String.join(" ", cmd(NATIVE, PROGRAMS)));
       return 0;
     }

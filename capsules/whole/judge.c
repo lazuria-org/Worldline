@@ -13,6 +13,8 @@ static const struct { const char *text, *said; } CASE[] = {
     {"lockstep-trace 5\nscript " HASH "\nend 3\n", "not a lockstep-trace 1 to 4"}, {"lockstep-trace 12\nscript " HASH "\nend 3\n", "not a lockstep-trace 1 to 4"}, {"client-trace 1\nscript " HASH "\nend 3\n", "not a lockstep-trace 1 to 4"},
     {"lockstep-trace 1\nend 2\n", "it does not name its script"}, {"lockstep-trace 1\nscript 5849\nend 3\n", "it does not name its script"}, {"lockstep-trace 1\nscript " HASH, "it does not name its script"},
     {"lockstep-trace 1\nscript " HASH "0\nend 3\n", "it does not name its script"}, {"lockstep-trace 1\nscripts" HASH "\nend 3\n", "it does not name its script"},
+    {"lockstep-trace 1\nscript 0000000000000000000000000000000000000000000000000000000000\nend 3\n",
+     "no `end` line: the run was cut short"},
     {TOP "zzz 3\n", "no `end` line: the run was cut short"},
     {TOP "end 3", "the last line has no end"}, {TOP "t 1 a=b\nend 4", "the last line has no end"}, {TOP, "no `end` line: the run was cut short"}, {TOP "t 1 a=b\n", "no `end` line: the run was cut short"}, {TOP "end \n", "no `end` line: the run was cut short"}, {TOP "end\n", "no `end` line: the run was cut short"},
     {TOP "end 3x\n", "no `end` line: the run was cut short"}, {TOP "end /3\n", "no `end` line: the run was cut short"}, {TOP "end 3:\n", "no `end` line: the run was cut short"}, {TOP "end -3\n", "no `end` line: the run was cut short"}, {TOP "end 3\n\n", "no `end` line: the run was cut short"},

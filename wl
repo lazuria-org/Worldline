@@ -6,17 +6,37 @@ export CAPSULE_C="${CAPSULE_C:-$here/../capsule-c}"
 # Keep the native edit loop independent of the JVM.
 case "${1:-}" in
   check|gate) "$here/capsules/replay/oracle/run.sh" || exit 2 ;;
-  diff|verify|ask|replay)
+  diff|verify|ask|replay|baseline|situations|unpack)
     # Native paths do not start the Java 21 workbench. Only live probes use the game JVM.
     t=$(mktemp -d /dev/shm/wl-native-XXXXXX) || exit 2
     trap 'rm -rf "$t"' EXIT
     case $1 in
       diff|verify) name=wl ;;
+      baseline) name=paired ;;
+      situations|unpack) name=questions ;;
       *) name=$1 ;;
     esac
     "$CAPSULE_C/capc" build "$here/capsules/$name" "$t/$name" >&2 || exit 2
     case $name in
       wl) "$t/wl" "$@" ;;
+      questions)
+        if [ "$#" = 2 ] && { [ "$2" = --help ] || [ "$2" = -h ]; }; then
+          case $1 in
+            situations) echo './wl situations world COUNT SEED FOLDER' ;;
+            unpack) echo './wl unpack CASES FOLDER' ;;
+          esac
+        elif [ "$1" = situations ] && [ "$#" = 5 ]; then
+          palette=$2/palette
+          if [ "$2" = world ]; then palette=$here/capsules/replay/oracle/tank/palette; fi
+          mkdir -p -- "$5" || exit 2
+          "$t/questions" situations "$palette" "$3" "$4" "$5"
+        elif [ "$1" = unpack ] && [ "$#" = 3 ]; then
+          "$t/questions" "$@"
+        else
+          echo "usage: see ./wl $1 --help" >&2
+          exit 2
+        fi ;;
+      paired) shift; "$here/capsules/paired/oracle/run.sh" "$t/paired" "$@" ;;
       ask)
         shift
         if [ "$#" -ge 2 ]; then mkdir -p -- "$1"; fi

@@ -53,27 +53,18 @@ class Moments extends Tool {
     pool.removeAll(rows);
     int n = pool.size();
     require(sample >= 0 && sample <= n, "invalid sample count");
-    var rng = new Draw(seed);
-    int limit = 21;
-    if (sample > 5) {
-      int v = 1;
-      while (v < 3 * sample) v *= 4;
-      limit += v;
+    if (sample == 0) return rows;
+    try (var tmp = new Temp()) {
+      var command = build(tmp, "questions");
+      var selected = run(10, command, "sample", n, sample, seed).ok().out().lines()
+          .map(Integer::parseInt).toList();
+      require(selected.size() == sample && new HashSet<>(selected).size() == sample,
+          "incomplete sample");
+      for (int i : selected) rows.add(pool.get(i));
+      return rows;
+    } catch (Exception e) {
+      throw new IllegalArgumentException("native sampling failed", e);
     }
-    var picked = new HashSet<Integer>();
-    for (int i = 0; i < sample; i++) {
-      if (n <= limit) {
-        int j = rng.below(n - i);
-        rows.add(pool.set(j, pool.get(n - i - 1)));
-      } else {
-        int j;
-        do {
-          j = rng.below(n);
-        } while (!picked.add(j));
-        rows.add(pool.get(j));
-      }
-    }
-    return rows;
   }
 
   static List<Obj> select(boolean full) {

@@ -1,0 +1,12 @@
+__errno_location	detects decimal overflow
+strtol	reads signed argument values
+snprintf	renders the destination path
+fopen	creates a question exclusively
+fprintf	writes numeric fields
+fputc	writes opcodes
+fwrite	copies the original question bytes
+ferror	detects partial writes
+fclose	finishes one question
+printf	outputs selected indices
+fflush	detects a closed pipe
+stdout	sends the selection to the planner
