@@ -11,7 +11,9 @@ if ! [ -e /proc/sys/fs/binfmt_misc/WSLInterop ] && command -v wsl.exe >/dev/null
   echo "commit-msg: no Linux with Clang in WSL" >&2
   exit 1
 fi
-if [ -n "$2" ]; then GIT_INDEX_FILE=$(wslpath "$2"); export GIT_INDEX_FILE; fi
+if [ -n "$2" ]; then GIT_INDEX_FILE=$(wslpath "$2"); fi
+GIT_INDEX_FILE=$(realpath "${GIT_INDEX_FILE:-$(git rev-parse --git-path index)}") # Git gives it relative to this folder
+export GIT_INDEX_FILE
 message=$(realpath "$1") GIT_DIR=$(git rev-parse --absolute-git-dir)
 copy=$(mktemp -d)
 trap 'rm -rf "$copy"' EXIT
