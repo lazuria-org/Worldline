@@ -35,10 +35,13 @@ Keep the game runtime separate from JAVA_HOME. See the [environment guide](docs/
     ./wl doctor --live
     ./wl replay terrain --live
     ./wl replay world --live
+    ./wl baseline client --live local/client-run 4
+    ./wl baseline server --live local/server-run 2
 
 The archive command checks existing vanilla receipts. Replay asks the original
 server again. Neither certifies a mod. The loader inventory distinguishes recorded
-cases, linked input bytes and Java runtime compatibility.
+cases, linked input bytes and Java runtime compatibility. The [paired baseline](docs/baseline.md)
+launches both sides on a common JVM version within each domain.
 
 ## Explore a change
 

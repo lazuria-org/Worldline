@@ -24,8 +24,8 @@ if [[ $2 == client ]]; then
   expected=d72769ef5e2a9b7bdced74661f519a2e6d75ccd54d356070653e07334099b313
   src=$base/.worldline/clientstep
   mkdir -p .worldline/clientstep/classes
-  cp -r "$src/runner" .
-  cp -r "$src/classes/"{headless,launcher,official} .worldline/clientstep/classes
+  cp -rL "$src/runner" .
+  cp -rL "$src/classes/"{headless,launcher,official} .worldline/clientstep/classes
   cp "$src/classes.stamp" .worldline/clientstep/
   jdk=$JAVA_HOME
 else
@@ -35,8 +35,8 @@ else
   src=("$base"/.worldline/lockstep/classes-*)
   [[ ${#src[@]} == 1 && -d ${src[0]} ]] || { echo 'need exactly one prepared lockstep build' >&2; exit 2; }
   mkdir -p .worldline/lockstep
-  cp -r "${src[0]}" .worldline/lockstep/classes
-  cp -r "$base/.worldline/gate/classes" runner
+  cp -rL "${src[0]}" .worldline/lockstep/classes
+  cp -rL "$base/.worldline/gate/classes" runner
   jdk=$GAME_JDK
 fi
 echo "$expected  $pin" | sha256sum -c - >&2
@@ -59,6 +59,8 @@ done < "$here/$WL_DOMAIN.tsv"
 } >> "$WL_REPORT/profile"
 identity() {
   sha256sum paired batch.sh game.sh "$pin" "$here/$WL_DOMAIN.tsv" "$jdk/release" "$jdk/bin/java" "$JAVA_HOME/release"
+  sha256sum "$JAVA_HOME/bin/java" "$JAVA_HOME/lib/server/libjvm.so" "$here/$probe.java"
+  if [[ $WL_DOMAIN == server ]]; then sha256sum "$jdk/jre/lib/amd64/server/libjvm.so"; fi
   find runner .worldline -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum
 }
 identity > "$WL_REPORT/identity"

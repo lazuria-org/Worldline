@@ -5,6 +5,13 @@ here=$(cd "$(dirname "$0")" && pwd)
 export CAPSULE_C="${CAPSULE_C:-$here/../capsule-c}"
 # Keep the native edit loop independent of the JVM.
 case "${1:-}" in
+  baseline)
+    if [ "$#" = 2 ] && { [ "$2" = --help ] || [ "$2" = -h ]; }; then
+      echo './wl baseline client|server --live NEW_FOLDER [JOBS [CASE]]'
+      exit 0
+    fi ;;
+esac
+case "${1:-}" in
   check|gate) "$here/capsules/replay/oracle/run.sh" || exit 2 ;;
   diff|verify|ask|replay|baseline|situations|unpack)
     # Native paths do not start the Java 21 workbench. Only live probes use the game JVM.

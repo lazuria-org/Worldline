@@ -10,13 +10,15 @@ tooling and proof commands. The pinned game runs in separate processes selected 
 
 The launcher checks JAVA_HOME, PATH and the local JDK installation. It caches tool classes in
 a private directory under /dev/shm, keyed by source and JDK, with a build lock shared between
-worktrees. Native diff, verify, ask and replay commands bypass this compiler. The two live
-commands in that list still need the game JDK. The raw SHA-256 comparator oracle uses the JDK
+worktrees. Native diff, verify, ask, replay, situations and unpack bypass the Java tool compiler.
+Live ask and replay still need the game JDK. The raw SHA-256 comparator oracle uses the JDK
 provider. Review the answer identity again when the provider or version changes.
 
 Use `./wl situations world 200 1 FOLDER` for deterministic exploratory questions. The folder
 must have unused output names. `./wl unpack FILE FOLDER` extracts questions from historical
 framed case files into an existing directory. Neither command grants evidence status.
+The native questions program also supplies seeded sample indices to the older planner.
+Use the [paired baseline](baseline.md) for current same-JVM comparisons with Lazuli Loader.
 
 ## One working loop
 
@@ -25,6 +27,7 @@ framed case files into an existing directory. Neither command grants evidence st
 | Check paths and versions of the game reference | `./wl doctor` or `./wl doctor --live` |
 | Find the seven skill files and read one | `./wl skills` and `./wl skills worldline-c-idiomatic` |
 | Work on a capsule | `./wl fast capsules/chamber` or `./wl watch capsules/diff` |
+| Compare fresh headless JVMs | `./wl baseline client --live local/client-run 4` or `./wl baseline server --live local/server-run 2` |
 | Check the vanilla archive against reviewed Java 8 receipts | `./wl archive` |
 | Inspect the criteria, Moment and selected cases | `./wl catalog` and `./wl plan` |
 | Inspect a lockstep input | `./wl plan --script 0` |
