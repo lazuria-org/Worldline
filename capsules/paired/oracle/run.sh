@@ -6,6 +6,7 @@ if [[ $# -lt 4 || $# -gt 6 || $3 != --live || ! $2 =~ ^(client|server)$ || ! ${5
   echo "usage: ./wl baseline client|server --live NEW_FOLDER [JOBS [CASE]]" >&2
   exit 2
 fi
+unset WL_SERVER_METER WL_MEASURE WL_METER WL_METER_PARENT WL_MODE
 unset WORLDLINE_TWIN_JAVA WORLDLINE_GAME_JAVA JAVA_TOOL_OPTIONS _JAVA_OPTIONS JDK_JAVA_OPTIONS
 unset CLIENTSTEP_COVERAGE CLIENTSTEP_COLLECT WORLDLINE_LOCKSTEP_COLLECT WORLDLINE_JVM_DEFAULT_FLAGS
 here=$(cd "$(dirname "$0")" && pwd)
@@ -64,6 +65,10 @@ identity() {
   if [[ $WL_DOMAIN == server ]]; then sha256sum "$jdk/jre/lib/amd64/server/libjvm.so"; fi
   find runner .worldline -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum
 }
+if [[ -f profile-request ]]; then
+  source "$here/profile/collect.sh"
+  exit 0
+fi
 identity > "$WL_REPORT/identity"
 xargs -n 2 -P "$jobs" ./batch.sh < cases
 identity | cmp - "$WL_REPORT/identity"

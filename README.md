@@ -43,6 +43,16 @@ server again. Neither certifies a mod. The loader inventory distinguishes record
 cases, linked input bytes and Java runtime compatibility. The [paired baseline](docs/baseline.md)
 launches both sides on a common JVM version within each domain.
 
+## Profile a change
+
+The [profiler](docs/profiler.md) observes a running JVM and compares the
+original and loader with matched instrumentation and uninstrumented controls.
+Run the offline checks before collecting a live report.
+
+    ./wl profile self --jvm
+    ./wl profile lab client --live local/client-lab basics 2
+    ./wl profile gate local/client-lab original local/client-lab loader tick_p99 10
+
 ## Explore a change
 
     ./wl plan

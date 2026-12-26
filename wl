@@ -5,6 +5,14 @@ here=$(cd "$(dirname "$0")" && pwd)
 export CAPSULE_C="${CAPSULE_C:-$here/../capsule-c}"
 # Keep the native edit loop independent of the JVM.
 case "${1:-}" in
+  profile)
+    shift
+    t=$(mktemp -d /dev/shm/wl-profile-XXXXXX) || exit 2
+    trap 'rm -rf "$t"' EXIT
+    cp -R "$here/capsules/paired/oracle" "$t/oracle" || exit 2
+    export WL_ROOT=$here WL_TMP=$t
+    bash "$t/oracle/profile/command.sh" "$@"
+    exit $? ;;
   baseline)
     if [ "$#" = 2 ] && { [ "$2" = --help ] || [ "$2" = -h ]; }; then
       echo './wl baseline client|server --live NEW_FOLDER [JOBS [CASE]]'
@@ -12,7 +20,9 @@ case "${1:-}" in
     fi ;;
 esac
 case "${1:-}" in
-  check|gate) "$here/capsules/replay/oracle/run.sh" || exit 2 ;;
+  check|gate)
+    "$here/capsules/replay/oracle/run.sh" || exit 2
+    sh "$here/wl" profile self || exit 2 ;;
   diff|verify|ask|replay|baseline|situations|unpack)
     # Native paths do not start the Java 21 workbench. Only live probes use the game JVM.
     t=$(mktemp -d /dev/shm/wl-native-XXXXXX) || exit 2

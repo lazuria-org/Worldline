@@ -26,9 +26,11 @@ final class ServerProbe {
             default -> throw new IllegalArgumentException(args[0]);
         };
         Path trace = Path.of(args[2]).toAbsolutePath();
+        String meter = System.getenv("WL_SERVER_METER");
         Process child = runner.launch(classes, original ? "official" : loader.twin(),
                 Path.of(args[1]).toRealPath(), trace, Files.createDirectory(root.resolve("game")),
-                List.of(), List.of(), original ? null : loader, Map.of());
+                List.of(), List.of(), original ? null : loader,
+                meter == null ? Map.of() : Map.of("JAVA_TOOL_OPTIONS", meter));
         ServerLockstepProcesses.finish(List.of(child), List.of(trace), 0);
         if (!ServerLockstepProcesses.sha(trace).equals(HexDigest.sha256Hex(Files.readAllBytes(trace))))
             throw new IllegalStateException("The trace differs from the server report");

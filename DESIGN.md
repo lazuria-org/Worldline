@@ -87,6 +87,7 @@ away and written again. The contract, the judge and the answers stay. A program 
 | `wl` | commands and reports |
 | `ask` | putting situations to the original game and keeping the answers |
 | `replay` | framed batches, reversed execution order and reference answer checks |
+| `latency` | repeated timing range decisions for the [profiler](docs/profiler.md) |
 | `questions` | deterministic situation generation, seeded sampling and question extraction |
 | `paired` | repeated original and loader launches, trace agreement and process measurements |
 | `chamber` | material balance at a settled observation and the experiment adapters |

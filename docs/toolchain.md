@@ -20,6 +20,9 @@ framed case files into an existing directory. Neither command grants evidence st
 The native questions program also supplies seeded sample indices to the older planner.
 Use the [paired baseline](baseline.md) for current same-JVM comparisons with Lazuli Loader.
 
+For a native sampling agent, measured driver spans, budget comparisons and
+temporal Echo Chamber searches, follow the [profiling guide](profiler.md).
+
 ## One working loop
 
 | Task | Command |
