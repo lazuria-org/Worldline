@@ -22,7 +22,9 @@ static game start(const char *original, const char *situation) {
   if ((g.pid = fork()) < 0) die("cannot start a process");
   if (g.pid) return g;
   prctl(PR_SET_PDEATHSIG, SIGTERM); /* nobody would read its answer */
-  dup2(g.said, 1), dup2(g.log, 2), nice(10);
+  dup2(g.said, 1), dup2(g.log, 2);
+  const int priority = nice(10);
+  (void)priority; /* A scheduling preference cannot invalidate a complete game answer. */
   execl(original, original, situation, (char *)NULL);
   dprintf(2, "cannot run %s\n", original);
   _exit(127);

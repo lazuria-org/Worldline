@@ -43,6 +43,8 @@ static cap_verdict texts(cap_fn take, char *why, size_t size) {
   const str s = ((str_fn)cap_symbol("arena_str"))(&a, "%d-%.*s", 42, 3, "abcdef"), none = ((str_fn)cap_symbol("arena_str"))(&a, "%s", "");
   if (a.size != 1 << 20 || (size_t)(s.p - a.base) > 16 || !str_eq(s, S("42-abc")) || none.n || s.p[s.n]) NO("a formatted text is wrong");
   if (str_eq(S("ab"), S("ac")) || str_eq(S("a"), S("ab")) || !str_eq(S(""), S("")) || !str_starts(S("ab"), S("a")) || str_starts(S("a"), S("ab")) || str_starts(S("ba"), S("a")) || !str_starts(S("a"), S("a"))) NO("two texts are compared wrong");
+  str n = S("a-12b7 - 3 18446744073709551615");
+  if (str_number(&n) != -12 || str_number(&n) != 7 || str_number(&n) != 3 || str_number(&n) != -1 || n.n || str_number(&n)) NO("a number is read wrong");
   return snprintf(why, size, "formatted and compared"), CAP_PASS;
 }
 

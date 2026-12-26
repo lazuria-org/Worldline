@@ -13,6 +13,17 @@ typedef struct { const char *p; size_t n; } str; /* borrowed bytes, not terminat
 static inline bool str_eq(str a, str b) { return a.n == b.n && memcmp(a.p, b.p, a.n) == 0; }
 static inline bool str_starts(str a, str b) { return a.n >= b.n && memcmp(a.p, b.p, b.n) == 0; }
 
+/* Takes the next whole number out of a text, or 0 when there is none left. It wraps when it does not fit. */
+static inline int64_t str_number(str *s) {
+  uint64_t v = 0;
+  size_t i = 0;
+  while (i < s->n && (unsigned)(s->p[i] - '0') > 9) i++;
+  const bool minus = i > 0 && i < s->n && s->p[i - 1] == '-';
+  for (; i < s->n && (unsigned)(s->p[i] - '0') <= 9; i++) v = v * 10 + (uint64_t)(s->p[i] - '0');
+  *s = (str){s->p + i, s->n - i};
+  return (int64_t)(minus ? 0 - v : v);
+}
+
 /* Memory that a caller lends. Nobody gives a piece of it back: it is all used again, or lasts as long as the program. */
 typedef struct { char *base; size_t used, size; } arena;
 arena arena_new(size_t reserve);      /* reserved now, paid for only when touched */

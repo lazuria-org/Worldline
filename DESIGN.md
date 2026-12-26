@@ -51,6 +51,14 @@ away and written again. The contract, the judge and the answers stay. A program 
 | `diff` | the first tick and field where two traces part |
 | `wl` | commands and reports |
 | `ask` | putting situations to the original game and keeping the answers |
+| `java_random` | the random numbers of Java, which decide everything in the game |
+| `java_math` | the game's table of sines, and how Java makes a double whole |
+| `noise` | the two noises the terrain is made of |
+| `climate` | how warm and how wet each column is, and its biome |
+| `ground` | stone, water and what covers them |
+| `caves` | the tunnels of a chunk |
+| `land` | a chunk before anything grows on it |
+| `terrain` | the program that says the hash of each chunk of a square |
 
 What a capsule depends on is read from its includes. There is no list to keep up to date.
 
@@ -105,7 +113,7 @@ Case `m1-world` on the official server JAR, one run of 7 seconds on a Ryzen 7 77
 | --- | --- |
 | 1. Compare and verify server traces | same report as version 2, every frozen server case verified. **Done** |
 | 2. Queue for the original game | a situation goes in and a kept answer comes out; a killed worker changes nothing. **Done for the server** |
-| 3. Simulator: terrain | the 625 chunk hashes of `m1-world` |
+| 3. Simulator: terrain | the 625 chunk hashes of `m1-world`. **Before anything grows, done**: each stage answers as the official server does. Missing: what grows, light and the order of loading |
 | 4. First moment of the game: an item in a chest | a planted error is found, confirmed by the JVM and kept as a situation |
 | 5. Mods: A, B, and both | a conflict between two mods is found without anyone writing its scenario |
 | 6. Client, saves, wire, protocol, rendering | one domain at a time, each judged by version 2 |

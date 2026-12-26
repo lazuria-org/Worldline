@@ -1,0 +1,3 @@
+printf	writes the report
+stdout	where the report goes
+fflush	finds out whether the report was written
