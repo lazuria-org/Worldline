@@ -1,0 +1,5 @@
+printf	writes the canonical stack representation
+putc	separates stacks and terminates the record
+stdout	where the observed slots go
+fflush	detects a failed final write
+ferror	reports an output error from an earlier write

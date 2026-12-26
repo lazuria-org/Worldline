@@ -1,0 +1,14 @@
+{
+  "conservation": {"on":["inventory","energy","fluid"], "observe":["before","stored","carried","cursor","ground"], "assumption":"One material, complete counts at a settled tick. State the recipe delta in the contract."},
+  "persistence": {"on":["persistence"], "observe":["saved","restored","operation"], "assumption":"Compare canonical state after a real reload, unload/load or process restart."},
+  "determinism": {"on":["inventory","energy","fluid","processing","redstone","networking"], "observe":["runs"], "assumption":"At least two fresh runs with identical inputs, seed and environment."},
+  "symmetry": {"on":["rotatable"], "observe":["original","inverse_transformed"], "assumption":"Transform the whole neighborhood and normalize direction-dependent outputs."},
+  "temporality": {"on":["processing","redstone"], "observe":["start","finish","completions"], "assumption":"One uninterrupted cycle under the contracted tick delay."},
+  "boundaries": {"on":["placed"], "observe":["interior","edge"], "assumption":"Same surroundings and local coordinates after translating across a chunk edge."},
+  "concurrency": {"on":["inventory","multiplayer"], "observe":["accepted","available"], "assumption":"All simultaneous withdrawals of one stock are counted without replenishment."},
+  "synchronization": {"on":["networking"], "observe":["client","server"], "assumption":"Separate observations at the same settled revision."},
+  "isolation": {"on":["placed","inventory","energy","fluid"], "observe":["neighbor_before","neighbor_after"], "assumption":"The neighboring machine is not coupled to this operation."},
+  "recovery": {"on":["persistence","networking"], "observe":["committed","recovered"], "assumption":"Interrupt after the commit boundary and replay from a clean process or connection."},
+  "stability": {"on":["processing","networking"], "observe":["samples"], "assumption":"Measure outstanding resources after warmup at equivalent idle points. Declare a high-water budget."},
+  "compatibility": {"on":["mod"], "observe":["baseline","a","b","ab"], "assumption":"Run neither, A, B and A+B with matching seeds. Observe a quantity declared invariant across the four variants."}
+}

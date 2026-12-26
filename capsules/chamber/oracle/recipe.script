@@ -1,0 +1,36 @@
+lockstep-script 3
+seed 17320110761
+rand-seed 17320110762
+dist-seed 17320110763
+math-seed 17320110764
+entity-seed 17320110765
+container-seed 17320110766
+nether-rand-seed 17320110767
+nether-dist-seed 17320110768
+mobs 0
+preload 196
+anchor none
+ticks 45
+digest-every 45
+ARCHIVES
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mod-seed 17320110769
+@ 1 login 0 probe 1
+@ 10 pitem 0 0 0 0 4 4 0
+@ 11 pitem 0 0 0 0 331 1 0
+@ 12 pitem 0 0 0 0 58 1 0
+@ 20 pset 0 2 -1 0 1 0
+@ 21 pset 0 2 0 0 0 0
+@ 26 slot 0 2
+@ 27 look 0 0 90 1
+@ 28 place 0 2 -1 0 1
+@ 30 place 0 2 0 0 4
+@ 32 click 0 37 0 0
+@ 33 click 0 2 1 0
+@ 34 click 0 4 1 0
+@ 35 click 0 6 1 0
+@ 36 click 0 8 1 0
+@ 37 click 0 38 0 0
+@ 38 click 0 5 1 0
+@ 39 click 0 0 0 1
+@ 40 close 0

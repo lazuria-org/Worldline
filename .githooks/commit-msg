@@ -20,3 +20,9 @@ trap 'rm -rf "$copy"' EXIT
 git checkout-index -a --prefix="$copy/"
 export GIT_DIR GIT_WORK_TREE="$copy"
 ./capc repo "$copy" --commit "$message"
+# Exercise the reviewed scripts, projections and frozen checkpoint data from that same index.
+if [ -f "$copy/wl" ]; then
+  CAPSULE_C=$(cd "${CAPSULE_C:-../capsule-c}" && pwd)
+  export CAPSULE_C
+  sh "$copy/wl" check
+fi

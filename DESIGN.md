@@ -3,8 +3,9 @@
 Worldline runs the official Minecraft JARs, records what they do, and judges anything that claims to do the same.
 Version 3 is written from scratch in C. Version 2, in Java, is its oracle until version 3 replaces it.
 
-Status: comparing and verifying server traces works, and so does asking the original server. Everything under "Order of
-work" from step 3 on is a plan.
+The [development guide](docs/toolchain.md) covers server traces, the original and mapped
+drivers, the chest pilot and the criteria catalog. The original transfer projection covers counts. The slots capsule
+also tracks which stack occupies each of 68 positions for the wire experiment. Other domains have separate acceptance criteria.
 
 ## Where answers come from
 
@@ -59,6 +60,8 @@ away and written again. The contract, the judge and the answers stay. A program 
 | `caves` | the tunnels of a chunk |
 | `land` | a chunk before anything grows on it |
 | `terrain` | the program that says the hash of each chunk of a square |
+| `chamber` | material balance at a settled observation and the experiment adapters |
+| `slots` | full stack identity for a chest, player and cursor under left and right clicks |
 
 What a capsule depends on is read from its includes. There is no list to keep up to date.
 
@@ -114,14 +117,14 @@ Case `m1-world` on the official server JAR, one run of 7 seconds on a Ryzen 7 77
 | 1. Compare and verify server traces | same report as version 2, every frozen server case verified. **Done** |
 | 2. Queue for the original game | a situation goes in and a kept answer comes out; a killed worker changes nothing. **Done for the server** |
 | 3. Simulator: terrain | the 625 chunk hashes of `m1-world`. **Before anything grows, done**: each stage answers as the official server does. Missing: what grows, light and the order of loading |
-| 4. First moment of the game: an item in a chest | a planted error is found, confirmed by the JVM and kept as a situation |
-| 5. Mods: A, B, and both | a conflict between two mods is found without anyone writing its scenario |
+| 4. First moment of the game: an item in a chest | **Pilot**. The reduced case has both server references. The official client and server also agree across cold restarts |
+| 5. Mods: A, B, and both | **Recipe pilot**. Four actual configurations expose a conflict on a fixed workbench input. Automatic discovery of new inputs remains open |
 | 6. Client, saves, wire, protocol, rendering | one domain at a time, each judged by version 2 |
 | 7. Version 2 retires | both ran side by side on every entry, and no verdict differed |
 
 ## Open questions
 
 - How does a prepared world get into a new JVM faster than it is generated?
-- Does version 3 keep version 2's second driver, with mapped names? It exists to catch errors of the first.
+- Which domains besides the chest pilot should require both official and mapped drivers?
 - Which systems are supported besides Linux x64?
 - License, and whether the repository is public.

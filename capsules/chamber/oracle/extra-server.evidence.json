@@ -1,0 +1,69 @@
+{
+  "oracle": {
+    "official": "official server b1.7.3, Java 1.8.0_514-b01, jar and driver a5d29fb3b72a213540474961b948a180f83273a34c8a8dad80fe0b88afd99df2",
+    "mapped": "d274f35d22e6ea6abcc1d3fa192c620542122a593b909bfc3e9b3d89318fbeba",
+    "jar": "033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d"
+  },
+  "cases": [
+    {
+      "name": "calls-made-states-tail.script",
+      "script": "b4e4df7420c9cf72eb92877e332d61b6edbae3be4bef2716b1405f4dd52b3e68",
+      "traces": [
+        "da383fb25da84f5afb8d76b5e6bc7b60caa18310cc71fdb0ecaab9a52125018c",
+        "da383fb25da84f5afb8d76b5e6bc7b60caa18310cc71fdb0ecaab9a52125018c",
+        "da383fb25da84f5afb8d76b5e6bc7b60caa18310cc71fdb0ecaab9a52125018c",
+        "da383fb25da84f5afb8d76b5e6bc7b60caa18310cc71fdb0ecaab9a52125018c"
+      ]
+    },
+    {
+      "name": "calls-searched-values-tail.script",
+      "script": "993e9e8cdd7adb39b27fe3ae97e1b4b3d4218e308d178e3a4d4e73d33a44d7d2",
+      "traces": [
+        "b5acf497b035bd7f4d2b5728cc0bb9dcd396400c1ab88d8e60f70bc12a358f23",
+        "b5acf497b035bd7f4d2b5728cc0bb9dcd396400c1ab88d8e60f70bc12a358f23",
+        "b5acf497b035bd7f4d2b5728cc0bb9dcd396400c1ab88d8e60f70bc12a358f23",
+        "b5acf497b035bd7f4d2b5728cc0bb9dcd396400c1ab88d8e60f70bc12a358f23"
+      ]
+    },
+    {
+      "name": "host-low-memory-tail.script",
+      "script": "ff8d9232d6f094d56917920aa5fef24d77083df5568496de43fc4727dd936641",
+      "traces": [
+        "fe64800e7788419dd38c1f9363193685dee969d04c8ee77033469789403af4dd",
+        "fe64800e7788419dd38c1f9363193685dee969d04c8ee77033469789403af4dd",
+        "fe64800e7788419dd38c1f9363193685dee969d04c8ee77033469789403af4dd",
+        "fe64800e7788419dd38c1f9363193685dee969d04c8ee77033469789403af4dd"
+      ]
+    },
+    {
+      "name": "host-parts-tail.script",
+      "script": "ecceab5c3c80b7e6c5b80dad5dffd86d078af5ff102ecd69ac6c73ccf994815b",
+      "traces": [
+        "9fa41b238c714f5346373bd0968769e6fdee65a9c82f4737318b3bc1af025599",
+        "9fa41b238c714f5346373bd0968769e6fdee65a9c82f4737318b3bc1af025599",
+        "9fa41b238c714f5346373bd0968769e6fdee65a9c82f4737318b3bc1af025599",
+        "9fa41b238c714f5346373bd0968769e6fdee65a9c82f4737318b3bc1af025599"
+      ]
+    },
+    {
+      "name": "host-runs-tail.script",
+      "script": "c6d9b19a768edf4152dfff84de2cf5ce00a18b5bd6e6d5378ddf97fc74f02994",
+      "traces": [
+        "6b4f40b2f29b9c76f8257f7522a9671d48bea7c27645a0fc4bf6ac663bb35e9b",
+        "6b4f40b2f29b9c76f8257f7522a9671d48bea7c27645a0fc4bf6ac663bb35e9b",
+        "6b4f40b2f29b9c76f8257f7522a9671d48bea7c27645a0fc4bf6ac663bb35e9b",
+        "6b4f40b2f29b9c76f8257f7522a9671d48bea7c27645a0fc4bf6ac663bb35e9b"
+      ]
+    },
+    {
+      "name": "host-window-tail.script",
+      "script": "029366faed0ce569b068c3d9bfe76eef685954045284cef8ffb637b9858ee85b",
+      "traces": [
+        "616e277fd778557cfe862882e987765210c741c0b5616514e493e4de8124e508",
+        "616e277fd778557cfe862882e987765210c741c0b5616514e493e4de8124e508",
+        "616e277fd778557cfe862882e987765210c741c0b5616514e493e4de8124e508",
+        "616e277fd778557cfe862882e987765210c741c0b5616514e493e4de8124e508"
+      ]
+    }
+  ]
+}

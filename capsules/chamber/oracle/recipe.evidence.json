@@ -1,0 +1,176 @@
+{
+  "scope": "b1.7.3 official server, ModLoaderMP, Pack Doctor shared recipe",
+  "oracle": {
+    "official": "official server b1.7.3, Java 1.8.0_514-b01, jar and driver a5d29fb3b72a213540474961b948a180f83273a34c8a8dad80fe0b88afd99df2",
+    "mapped": "d274f35d22e6ea6abcc1d3fa192c620542122a593b909bfc3e9b3d89318fbeba",
+    "jar": "033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d"
+  },
+  "script": "b73d462682720ae640c48eb8dd30fd2f8eb31b9557928106c546c0bcb04aa9e1",
+  "manifest": "f6f8ec71be0645b29e098e62da5d6736f0096cd9a21860353ef10251455fb1c7",
+  "loader": [
+    "modloadermp-server-b1.7.3",
+    "238f220f994819d8ea6a6a9bc2f5dae2edf43169c9038aa59b728dade8b966e8"
+  ],
+  "mods": [
+    [
+      "worldline-probe-pd-mlmp-recipe-a-server",
+      "74ae69eb612659207f80a56375d59c254d75100c32a92862cf1ad3945c393cb8"
+    ],
+    [
+      "worldline-probe-pd-mlmp-recipe-b-server",
+      "1470bbc3afd6ce958eea5282cdddfd7b59e9ed8c7985ddc798463b6dbf463ab8"
+    ]
+  ],
+  "arms": {
+    "loader": [
+      {
+        "script": "231f5b8e5629abb4cb4808d5e715c7ef71c52ea18ca6a8595fa9ea64d4d55ce5",
+        "trace": "62e33f31afdbfbbd9871b105bc5224881b7ce6f805662d7abef53d36fe071cae",
+        "registry": {},
+        "hot": [
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-"
+        ]
+      },
+      {
+        "script": "231f5b8e5629abb4cb4808d5e715c7ef71c52ea18ca6a8595fa9ea64d4d55ce5",
+        "trace": "62e33f31afdbfbbd9871b105bc5224881b7ce6f805662d7abef53d36fe071cae",
+        "registry": {},
+        "hot": [
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-"
+        ]
+      }
+    ],
+    "a": [
+      {
+        "script": "ea6f0096661c11aad442c08df1291c0436caa4909a7f15732e75738220c26d8e",
+        "trace": "6ea72742b2878e39b0a7f40daf6017bd2c3deb33c42717008e52d2cf10a148db",
+        "registry": {
+          "worldline-probe-pd-mlmp-recipe-a-server": 12376
+        },
+        "hot": [
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "12376:1:0"
+        ]
+      },
+      {
+        "script": "ea6f0096661c11aad442c08df1291c0436caa4909a7f15732e75738220c26d8e",
+        "trace": "6ea72742b2878e39b0a7f40daf6017bd2c3deb33c42717008e52d2cf10a148db",
+        "registry": {
+          "worldline-probe-pd-mlmp-recipe-a-server": 12376
+        },
+        "hot": [
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "12376:1:0"
+        ]
+      }
+    ],
+    "b": [
+      {
+        "script": "684c7ada1404757b068365a0ac6f12e2a1a63ccb87a88abc2c012e042edc1421",
+        "trace": "cb9103e5a16ea55967f709d95e81037c70d6ba9079ee335b390c9f5439eacd01",
+        "registry": {
+          "worldline-probe-pd-mlmp-recipe-b-server": 12377
+        },
+        "hot": [
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "12377:1:0"
+        ]
+      },
+      {
+        "script": "684c7ada1404757b068365a0ac6f12e2a1a63ccb87a88abc2c012e042edc1421",
+        "trace": "cb9103e5a16ea55967f709d95e81037c70d6ba9079ee335b390c9f5439eacd01",
+        "registry": {
+          "worldline-probe-pd-mlmp-recipe-b-server": 12377
+        },
+        "hot": [
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "12377:1:0"
+        ]
+      }
+    ],
+    "ab": [
+      {
+        "script": "ad3002bd5e23998f194b3b8c66b48114ee503c768dcc40bd62b82ff00c53f05d",
+        "trace": "3ebda69b0df0024c98625d2a9cf17e47ba1f565aa7f1fc47e06d4807128bc821",
+        "registry": {
+          "worldline-probe-pd-mlmp-recipe-a-server": 12376,
+          "worldline-probe-pd-mlmp-recipe-b-server": 12377
+        },
+        "hot": [
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "12377:1:0"
+        ]
+      },
+      {
+        "script": "ad3002bd5e23998f194b3b8c66b48114ee503c768dcc40bd62b82ff00c53f05d",
+        "trace": "3ebda69b0df0024c98625d2a9cf17e47ba1f565aa7f1fc47e06d4807128bc821",
+        "registry": {
+          "worldline-probe-pd-mlmp-recipe-a-server": 12376,
+          "worldline-probe-pd-mlmp-recipe-b-server": 12377
+        },
+        "hot": [
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "12377:1:0"
+        ]
+      }
+    ]
+  }
+}

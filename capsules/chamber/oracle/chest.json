@@ -1,0 +1,36 @@
+{
+  "game": "b1.7.3",
+  "variant": "vanilla",
+  "moment": "chest-deposit",
+  "axes": {
+    "deposit": [32, 31, 33],
+    "x": [94, 95, 96],
+    "storage": ["reopen", "save"],
+    "interaction": ["solo", "contend", "drop-link"]
+  },
+  "regressions": [{"deposit": 32, "x": 96, "storage": "reopen", "interaction": "contend"}],
+  "actions": [
+    [1, "login {actors} actor 1"],
+    [2, "fill 30 100 -44 67 100 -17 1 0"],
+    [8, "tp {actors} {player_x}.5 101 25.5"],
+    [10, "flying {actors} 1"],
+    [12, "pitem 0 0 0 0 4 5 0"],
+    [14, "set {offset} 101 -41 54 0"],
+    [27, "place {actors} 1 0 0 2"],
+    [30, "click 0 54 0 0"],
+    ["deposit", "click 0 0 0 0"],
+    [35, "close {actors}", "connected"],
+    [35, "eof 0", "drop-link"],
+    [39, "login 1 actor 1", "drop-link"],
+    [46, "tp 1 {player_x}.5 101 25.5", "drop-link"],
+    [48, "flying 1 1", "drop-link"],
+    [50, "chat {reader} /save-all", "save"],
+    [54, "place {visitors} 1 0 0 2"],
+    [60, "click {visitors} 0 0 0"],
+    [65, "click {visitors} 54 0 0"],
+    [69, "click {reader} 0 0 0"],
+    [72, "close {visitors}"]
+  ],
+  "ticks": 76,
+  "items": 5
+}

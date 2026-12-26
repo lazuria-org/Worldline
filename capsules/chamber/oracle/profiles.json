@@ -1,0 +1,4 @@
+{
+  "chest": {"capabilities":["inventory","placed","persistence","multiplayer","networking"], "material":"4:0"},
+  "electric-furnace-example": {"capabilities":["inventory","energy","processing","persistence","redstone","networking","placed","mod","rotatable"], "material":"output", "created":2, "consumed":0, "delay":200, "budget":32, "invariant":"unaffected neighbor"}
+}

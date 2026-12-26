@@ -1,0 +1,14 @@
+{
+  "conservation":{"before":0,"material":"output","stored":1,"carried":0,"cursor":1,"ground":0},
+  "persistence":{"saved":[1,0],"restored":[1,0],"operation":"restart"},
+  "determinism":{"runs":[[1,0],[1,0]]},
+  "symmetry":{"original":"north","inverse_transformed":"north"},
+  "temporality":{"start":17,"finish":217,"completions":1},
+  "boundaries":{"interior":2,"edge":2},
+  "concurrency":{"accepted":[1,1],"available":2},
+  "synchronization":{"client":[1,0],"server":[1,0]},
+  "isolation":{"neighbor_before":3,"neighbor_after":3},
+  "recovery":{"committed":[1,0],"recovered":[1,0]},
+  "stability":{"samples":[10,13,12,11]},
+  "compatibility":{"invariant":"unaffected neighbor","baseline":3,"a":3,"b":3,"ab":3}
+}

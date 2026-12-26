@@ -1,0 +1,17 @@
+lockstep-script 2
+seed 17320110707
+rand-seed 17321640001
+dist-seed 17321640002
+math-seed 17321640003
+entity-seed 17321640004
+container-seed 17321640005
+nether-rand-seed 17321640011
+nether-dist-seed 17321640012
+mobs 0
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn 60 64 66
+time 6000
+max-players 64
