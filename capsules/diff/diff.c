@@ -144,12 +144,12 @@ static reader lines_of(str s) {
   return (reader){s.p, s.p + s.n - (s.p[s.n - 1] == '\n')};
 }
 
-static bool next_line(reader *r, str *line) {
-  if (!r->at) return *line = S("<EOF>"), false;
+static str next_line(reader *r) {
+  if (!r->at) return S("<EOF>");
   const char *nl = memchr(r->at, '\n', (size_t)(r->end - r->at));
-  *line = (str){r->at, (size_t)((nl ? nl : r->end) - r->at)};
+  str line = {r->at, (size_t)((nl ? nl : r->end) - r->at)};
   r->at = nl ? nl + 1 : NULL;
-  return true;
+  return line;
 }
 
 /* Ticks open units, and so does the setup. `unit` is "header", "setup" or the number of a tick. */
@@ -180,12 +180,19 @@ typedef struct { field_diff found[MAX_DETAILS]; size_t line[MAX_DETAILS], total;
 
 static void compare_lines(arena *a, str x, str y, differences *d) {
   reader left = lines_of(x), right = lines_of(y);
-  str unit = S("header"), l, r;
-  for (size_t line = 1;; line++) {
-    const bool has_l = next_line(&left, &l), has_r = next_line(&right, &r);
-    if (!has_l && !has_r) break;
+  str unit = S("header");
+  for (size_t line = 1; left.at || right.at; line++) {
+    const str l = next_line(&left);
+    /* An equal line including its separator needs only one search for a newline. */
+    if (left.at && right.at && (size_t)(right.end - right.at) > l.n && !memcmp(l.p, right.at, l.n + 1)) {
+      open_unit(l, &unit);
+      right.at += l.n + 1;
+      continue;
+    }
+    const str r = next_line(&right);
     open_unit(l.n ? l : r, &unit);
-    if (str_eq(l, r)) continue;
+    /* Only a final or missing line could still match without the separator. */
+    if ((!left.at || !right.at) && str_eq(l, r)) continue;
     if (d->total < MAX_DETAILS) d->found[d->total] = line_diff(a, unit, l, r), d->line[d->total] = line;
     d->total++;
   }
