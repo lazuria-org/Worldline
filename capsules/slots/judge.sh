@@ -20,6 +20,8 @@ judge() {
 }
 judge take left 0 4:9:0 - - 4:9:0
 judge last left 62 4:9:0 - 4:9:0 -
+judge digits right 0 10:20:90 - 10:10:90 10:10:90
+judge delimiter left 0 4:2:: - invalid -
 judge split right 0 4:9:1 - 4:4:1 4:5:1
 judge place right 0 - 3:7:2 3:1:2 3:6:2
 judge merge left 0 1:62:0 1:4:0 1:64:0 1:2:0
