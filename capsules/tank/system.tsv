@@ -1,0 +1,3 @@
+fwrite	writes the answers
+stdout	where they go
+fflush	finds out whether they were written

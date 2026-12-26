@@ -1,4 +1,5 @@
 #include "capsule.h"
+#include "../base/capsule.h"
 #include "../java_random/capsule.h"
 
 enum { REACH = 8, STONE = 1, GRASS = 2, DIRT = 3, WATER = 8, STILL_WATER = 9, LAVA = 10 };
@@ -9,10 +10,9 @@ typedef struct { double x, y, z; float width, yaw, pitch; int at, length; double
 typedef struct { int from[3], to[3]; } box;
 
 static int least(int a, int b) { return a < b ? a : b; }
-static int most(int a, int b) { return a > b ? a : b; }
 
 static box around(const site *w, const tunnel *t, double wide, double high) {
-  return (box){{most(floor_int(t->x - wide) - w->cx * 16 - 1, 0), most(floor_int(t->y - high) - 1, 1), most(floor_int(t->z - wide) - w->cz * 16 - 1, 0)},
+  return (box){{larger(floor_int(t->x - wide) - w->cx * 16 - 1, 0), larger(floor_int(t->y - high) - 1, 1), larger(floor_int(t->z - wide) - w->cz * 16 - 1, 0)},
                {least(floor_int(t->x + wide) - w->cx * 16 + 1, 16), least(floor_int(t->y + high) + 1, 120), least(floor_int(t->z + wide) - w->cz * 16 + 1, 16)}};
 }
 

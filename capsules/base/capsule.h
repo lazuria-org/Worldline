@@ -10,6 +10,10 @@ typedef struct { const char *p; size_t n; } str; /* borrowed bytes, not terminat
 #define S(literal) ((str){literal, sizeof(literal) - 1})
 #define STR_ARG(s) (int)(s).n, (s).p /* for %.*s */
 
+typedef struct { int32_t x, y, z; } spot; /* a place in a world, in whole blocks */
+
+static inline int larger(int a, int b) { return a > b ? a : b; }
+
 static inline bool str_eq(str a, str b) { return a.n == b.n && memcmp(a.p, b.p, a.n) == 0; }
 static inline bool str_starts(str a, str b) { return a.n >= b.n && memcmp(a.p, b.p, b.n) == 0; }
 

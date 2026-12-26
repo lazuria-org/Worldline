@@ -60,6 +60,13 @@ away and written again. The contract, the judge and the answers stay. A program 
 | `caves` | the tunnels of a chunk |
 | `land` | a chunk before anything grows on it |
 | `terrain` | the program that says the hash of each chunk of a square |
+| `block` | what each block is like |
+| `java_set` | the order in which Java walks a set |
+| `cells` | the world as blocks see it: cells, light, neighbours, updates put off |
+| `day` | what happens in a tick, and in which order |
+| `sand`, `flower`, `snow`, `redstone_ore`, `drop` | what those blocks do |
+| `play` | plays a situation and says what came of it |
+| `tank` | the program that plays situations with every block there is |
 | `chamber` | material balance at a settled observation and the experiment adapters |
 | `slots` | full stack identity for a chest, player and cursor under left and right clicks |
 
@@ -117,10 +124,11 @@ Case `m1-world` on the official server JAR, one run of 7 seconds on a Ryzen 7 77
 | 1. Compare and verify server traces | same report as version 2, every frozen server case verified. **Done** |
 | 2. Queue for the original game | a situation goes in and a kept answer comes out; a killed worker changes nothing. **Done for the server** |
 | 3. Simulator: terrain | the 625 chunk hashes of `m1-world`. **Before anything grows, done**: each stage answers as the official server does. Missing: what grows, light and the order of loading |
-| 4. First moment of the game: an item in a chest | **Pilot**. The reduced case has both server references. The official client and server also agree across cold restarts |
-| 5. Mods: A, B, and both | **Recipe pilot**. Four actual configurations expose a conflict on a fixed workbench input. Automatic discovery of new inputs remains open |
-| 6. Client, saves, wire, protocol, rendering | one domain at a time, each judged by version 2 |
-| 7. Version 2 retires | both ran side by side on every entry, and no verdict differed |
+| 4. Simulator: the tick | the same trace as the official server in the 118 frozen cases. **The base is done**: any situation of 25 chunks can be put to both, see [the simulator](docs/simulator.md). Missing: most blocks, everything that moves, inventories |
+| 5. First moment of the game: an item in a chest | **Pilot**. The reduced case has both server references. The official client and server also agree across cold restarts |
+| 6. Mods: A, B, and both | **Recipe pilot**. Four actual configurations expose a conflict on a fixed workbench input. Automatic discovery of new inputs remains open |
+| 7. Client, saves, wire, protocol, rendering | one domain at a time, each judged by version 2 |
+| 8. Version 2 retires | both ran side by side on every entry, and no verdict differed |
 
 ## Open questions
 
