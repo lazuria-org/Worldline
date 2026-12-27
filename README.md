@@ -9,7 +9,7 @@ or [replaying recorded questions](docs/replay.md). The target for new work is th
 original game with Lazuli Loader, with optional optimizations and mod packs.
 
 Use the [Atlas](docs/atlas.md) to find prior experiments, evidence and open
-questions. The guide also lists which workflows still use Worldline 2.
+questions. Build the [standalone proof runtime](docs/runtime.md) from this checkout.
 
 ## Start locally
 
@@ -44,9 +44,12 @@ With the reviewed Playtest distribution installed, run the exported
 
 ## Use existing evidence
 
-Set WORLDLINE2 to a built checkout with the game drivers, WORLDLINE2_EVIDENCE
-to the checkout with the reviewed Java 8 archive and GAME_JDK to its pinned JDK.
-Keep the game runtime separate from JAVA_HOME. See the [environment guide](docs/toolchain.md#ask-the-game-explicitly).
+Follow the [runtime guide](docs/runtime.md) to build the tools and install
+the private game inputs. Keep GAME_JDK separate from JAVA_HOME.
+
+    ./wl runtime audit
+    ./wl evidence
+    ./wl proof protocol preflight
 
     ./wl archive
     ./wl inventory

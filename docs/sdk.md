@@ -31,9 +31,9 @@ external artifacts and reviewed receipts explicitly.
 ## Run Playtest in a consuming project
 
 Set PLAYTEST_HOME to a prepared Playtest 0.3.1 distribution directory.
-The default is `$HOME/.local/share/playtest/0.3.1`. The existing Playtest
-worktree at revision `c3aa63c23` has a local build under
-`.worldline/dist/playtest`. The CLI needs its self-contained
+The default is `$HOME/.local/share/playtest/0.3.1`. Use `./wl runtime build` to generate
+the [distribution](runtime.md) in this checkout's selected runtime.
+Set PLAYTEST_HOME to its `distribution/playtest` directory. The CLI needs its self-contained
 `worldline-test-runner-0.3.1.jar`. Keep it local. The
 [launcher](../capsules/suite/oracle/playtest.c) checks its SHA-256 before
 running it. A differently built artifact requires separate review.

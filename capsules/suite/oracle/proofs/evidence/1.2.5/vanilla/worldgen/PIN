@@ -1,0 +1,36 @@
+schema=2
+game=1.2.5
+variant=vanilla
+domain=worldgen
+official.server.sha256=19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1
+official.client.sha256=c1c3740a912ef523a8bd46605ab5708643498330140cba175c7ce6f177e468e1
+mapped.twin=retromcp-1.2.5
+jdk=temurin-21.0.13+9
+evidence.sha256=814f413e5194ff57f0742786c8badcc711d9ad2f8aefabe84fdfa6fc632afb53
+inputs=67 terrain oracle traces (seeds.txt, real-start-seeds.txt, targeted-cases.txt)
+twins=official,mapped
+divergence=0
+# JaCoCo 0.8.12 over the mapped 1.2.5 twin across 153 worldgen classes (67 runs; 78 dead branches in unreachable.tsv); see docs/reference/worldgen.md.
+coverage.mapped.lines=6274/6563
+coverage.mapped.branches=3802/4173
+coverage.mapped.reachable.branches=3802/4095
+coverage.mapped.instructions=48984/50273
+coverage.floor.mapped.lines=95
+coverage.floor.mapped.branches=91
+coverage.floor.mapped.reachable.branches=92
+coverage.floor.mapped.instructions=97
+# JVM hooks of TerrainRewriter and TerrainDriver, each with why it only removes JVM nondeterminism;
+# the official twin's lines match the 1.2.5 LockstepAgent policy and the 1.2.5 wire PIN.
+hazard.1=abl comparable a b
+hazard.1.reason=server ChunkCoordIntPair hashes x^z, so Java 8+ HashMap bins treeify and break ties by identity hash; a compareTo over (x, z), consistent with equals, picks one of the orders the JVM may produce (lockstep: comparable abl a b)
+hazard.2=net/minecraft/src/ChunkCoordIntPair comparable chunkXPos chunkZPos
+hazard.2.reason=the mapped twin's ChunkCoordIntPair, the same treeification tie-break as hazard.1
+hazard.3=abn#a()V noop
+hazard.3.reason=server PlayerUsageSnooper only starts a daemon thread that posts telemetry over HTTP; no game state reads it (lockstep: noop abn#a()V)
+hazard.4=net/minecraft/src/PlayerUsageSnooper#func_52012_a()V noop
+hazard.4.reason=the mapped twin's PlayerUsageSnooper, the same telemetry thread as hazard.3
+hazard.5=dk#a()V drain
+hazard.5.reason=ThreadedFileIOBase writes chunks on its own thread; waiting for it (after each terrain case; the mapped twin calls ThreadedFileIOBase.waitForFinish) fixes the thread timing to one the real server can have (lockstep: waitForFinish after every tick)
+hazard.6=java/util/Random#<init>()V seeded
+hazard.6.reason=every game new Random() site gets a fixed seed by owner class (TerrainRandom roles) and Math.random() is seeded; the unseeded constructor reads the clock
+qualified.commit=ff5772c16

@@ -1,11 +1,13 @@
 # Evidence for the trace comparator
 
 The [judge](../capsules/diff/judge.c) compares the complete report and the match flag. Its
-[oracle](../capsules/diff/oracle/DiffOracle.java) calls Worldline 2's `DomainTraceDiff`.
+[oracle](../capsules/diff/oracle/DiffOracle.java) calls the local JVM `DomainTraceDiff`.
 This tests how we compare traces. Game behavior needs separate evidence from the official JAR.
 
-From the repository root, set `WORLDLINE2` to the checkout containing `platform` and `playtest`
-and `JAVA_HOME` to a JDK 21. Only the audit needs Java.
+Use JAVA_HOME pointing to JDK 21 for the audit. The six source files in the
+[reference](../capsules/diff/oracle/reference/) are pinned at be5ad7d09.
+The Playtest revision has a different class identity. The queue and the
+direct oracle use the same local source path.
 
 ```sh
 ./capc fast capsules/diff

@@ -298,7 +298,32 @@ static void check_atlas(void) {
   expect(!exists(page));
   fprintf(stderr, "+ Atlas 28 offline responses and malformed input controls\n");
 }
+static void check_research(void) {
+  J registered = evidence_records(), scores = sweep_summary(), proto = protocol_summary();
+  expect(size(registered) == 51);
+  expect(number(field(proto, "planned")) == 577 && number(field(proto, "historical_pass")) == 577);
+  expect(number(field(scores, "cases")) == 308 && size(field(scores, "domains")) == 17);
+  expect(number(field(field(scores, "status"), "detected")) == 218);
+  expect(!research_id("../inputs") && !research_id("a:b"));
+  T lab = scratch("test-intervention"), control = path(lab, "control"), candidate = path(lab, "candidate");
+  expect(!mkdir(lab, 0700) && !mkdir(control, 0700) && !mkdir(candidate, 0700));
+  overwrite(path(control, "observation"), "a");
+  overwrite(path(candidate, "observation"), "b");
+  T log = path(candidate, "out.log");
+  T start = "SENSITIVITY_ARMED m\nSENSITIVITY_INSTALLED here\n";
+  overwrite(log, start);
+  expect(eq(classify_sweep(lab, "m", hash("a"), 0, D()), "inconclusive"));
+  overwrite(log, fmt("%sSENSITIVITY_EXERCISED once\n", start));
+  expect(eq(classify_sweep(lab, "m", hash("a"), 0, D()), "detected"));
+  expect(eq(classify_sweep(lab, "m", hash("c"), 0, D()), "inconclusive"));
+  expect(eq(classify_sweep(lab, "m", hash("a"), 1, D()), "inconclusive"));
+  overwrite(path(candidate, "observation"), "a");
+  expect(eq(classify_sweep(lab, "m", hash("a"), 0, D()), "survived"));
+  fprintf(stderr,
+          "+ 51 historical receipts, 577 protocol plans and 308 sensitivity records with witness controls\n");
+}
 static void run_checks(void) {
+  check_research();
   check_atlas();
   check_routes();
   check_catalog();

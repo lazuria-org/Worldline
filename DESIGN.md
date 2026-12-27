@@ -1,9 +1,9 @@
 # Worldline 3
 
-Worldline 3 is the working interface for Beta 1.7.3 experiments. Worldline 2
-continues to supply the reference drivers and historical evidence. Reuse a domain
-until its replacement agrees on every applicable case, including failures and
-unresolved cases. Keep version 2 available throughout the transition.
+Worldline 3 is the working interface for Beta 1.7.3 experiments. The suite
+oracle owns the JVM proof sources, historical inputs and Playtest build.
+The [private runtime](docs/runtime.md) holds the local games, driver snapshots
+and recordings. Preserve distinct evidence profiles across JDKs.
 
 ## Who answers a question
 

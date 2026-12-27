@@ -1,5 +1,5 @@
 #!/bin/bash
-# Bootstrap W2's compiled proof drivers in a disposable workspace.
+# Prepare the recorded JVM proof drivers in a disposable workspace.
 set -euo pipefail
 trap 'exit 2' ERR
 if [[ $# -lt 4 || $# -gt 6 || $3 != --live || ! $2 =~ ^(client|server)$ || ! ${5:-1} =~ ^[1-8]$ ]]; then
@@ -10,14 +10,14 @@ unset WL_SERVER_METER WL_MEASURE WL_METER WL_METER_PARENT WL_MODE
 unset WORLDLINE_TWIN_JAVA WORLDLINE_GAME_JAVA JAVA_TOOL_OPTIONS _JAVA_OPTIONS JDK_JAVA_OPTIONS
 unset CLIENTSTEP_COVERAGE CLIENTSTEP_COLLECT WORLDLINE_LOCKSTEP_COLLECT WORLDLINE_JVM_DEFAULT_FLAGS
 here=$(cd "$(dirname "$0")" && pwd)
-export WORLDLINE2_EVIDENCE=$(realpath "${WORLDLINE2_EVIDENCE:?}")
+export WL_ARCHIVE=$(realpath "${WL_ARCHIVE:?}")
 export WL_DOMAIN=$2 WL_PREP=$(dirname "$(realpath "$1")")
 jobs=${5:-1}
 mkdir -m 700 -- "$4"
 export WL_REPORT=$(realpath "$4")
 cp "$here"/{batch,game}.sh "$WL_PREP/"
 cd "$WL_PREP"
-base=$WORLDLINE2_EVIDENCE
+base=$WL_ARCHIVE
 for i in local oracles loaders games evidence toolchains; do ln -s "$base/$i"; done
 pin=evidence/b1.7.3/lazuli-loader/$2-simulation/PIN
 if [[ $2 == client ]]; then

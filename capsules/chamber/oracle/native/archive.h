@@ -10,9 +10,8 @@ static T trim(T in) {
   return slice(in, n);
 }
 static T evidence_root(void) {
-  T key = getenv("WORLDLINE2_EVIDENCE");
   char *dest = alloc(PATH_MAX);
-  need(realpath(key && *key ? key : env("WORLDLINE2"), dest), "missing evidence directory");
+  need(realpath(env("WL_ARCHIVE"), dest), "missing evidence directory");
   return dest;
 }
 static J properties(T f) {
@@ -34,13 +33,23 @@ static J scripts(T dir) {
   EACH(f, children(dir)) if (suffix(text(f), ".script")) add(out, S_(slice(text(f), strlen(text(f)) - 7)));
   return out;
 }
+static bool trace_available(T f) { return regular(f) || regular(fmt("%s.gz", f)); }
 static bool matches(T script_file, T trace, T expected) {
+  T expanded = NULL;
+  if (!regular(trace)) {
+    expanded = scratch("proof.trace");
+    need(!run(L(S_("gzip"), S_("-dc"), S_("--"), S_(fmt("%s.gz", trace))), NULL, NULL, expanded, NULL),
+         "incomplete compressed trace");
+    trace = expanded;
+  }
   T header = fmt("script %s\n", filehash(script_file));
   str b = mapped(trace);
   T p = memchr(b.p, '\n', b.n < 64 ? b.n : 64);
   bool ok = p && (size_t)(b.p + b.n - p - 1) >= strlen(header) && !memcmp(p + 1, header, strlen(header)) &&
             eq(digest(b), expected);
   release(b);
+  if (expanded)
+    need(!unlink(expanded), "cannot release temporary trace");
   return ok;
 }
 static T trace_dir(T base, T domain) {
@@ -73,7 +82,7 @@ static J archive(void) {
       T k = text(file), trace = fmt("%s/%s.trace", src, k), side = fmt("%s/%s.sha256", dir, k),
         expected = s(cases, k);
       need(has(files, k), "missing script");
-      if (!regular(trace) || !regular(side))
+      if (!trace_available(trace) || !regular(side))
         add(missing, file);
       else if (!eq(trim(readfile(side)), expected) || !matches(fmt("%s/%s.script", dir, k), trace, expected))
         add(different, file);
@@ -146,7 +155,7 @@ static J inherited(T base, T dir, T domain, T jdk, J seen) {
                                                                   : name;
     T src = fmt("%s/../../vanilla/%s/%s.script", dir, domain, stem),
       trace = fmt("%s/lazuli-loader-%s.trace", trace_dir(base, domain), stem);
-    if (!regular(src) || !regular(trace))
+    if (!regular(src) || !trace_available(trace))
       add(missing, k);
     else if (!matches(src, trace, expected))
       add(changed, k);

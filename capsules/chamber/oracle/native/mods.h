@@ -3,7 +3,7 @@ static J arm_names(void) { return words("loader a b ab"); }
 static J resolve_mod(T entry) {
   J parts = split(entry, "@");
   need(len(parts) == 2 && hexadecimal(strAt(parts, 1)), "invalid mod digest");
-  T dir = path(path(env("WORLDLINE2"), "local/mods"), strAt(parts, 1)), file = NULL;
+  T dir = path(path(env("WL_GAME"), "local/mods"), strAt(parts, 1)), file = NULL;
   EACH(v, children(dir)) if (suffix(text(v), ".jar") || suffix(text(v), ".zip")) {
     need(!file, "ambiguous mod archive");
     file = path(dir, text(v));
@@ -133,7 +133,7 @@ static J recipe_trial(int i, T dir, J pack) {
 static J experiment(J names_, T pinfile) {
   need(len(names_) == 2 && !same(at(names_, 0), at(names_, 1)), "choose two distinct pinned mods");
   T file = pinfile ? pinfile
-                   : path(env("WORLDLINE2"), "evidence/b1.7.3/modloadermp+packdoctor/server-simulation/PIN");
+                   : path(env("WL_GAME"), "evidence/b1.7.3/modloadermp+packdoctor/server-simulation/PIN");
   J id = identify(), pin = properties(file);
   need(eq(s(pin, "game"), "b1.7.3") && eq(s(pin, "domain"), SERVER) &&
            eq(s(pin, "official.server.sha256"), SERVER_JAR) && eq(s(pin, "loader.hooks"), "modloadermp") &&

@@ -1,0 +1,95 @@
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.TreeSet;
+
+/**
+ * Official twin of MappedLockstepSinks: feeds the observer the selected world's scheduled ticks,
+ * loaded chunks and entities, and names the seeded Random sites and the ids it reports.
+ */
+final class OfficialLockstepSinks {
+  private final OfficialLockstepWorlds worlds;
+  private final LockstepFlattened flattened = new LockstepFlattened();
+
+  OfficialLockstepSinks(OfficialLockstepWorlds worlds) {
+    this.worlds = worlds;
+  }
+
+  void pending(LockstepGame.PendingSink sink) {
+    for (Object value : (TreeSet<?>) LockstepSeeds.read(worlds.world, dj.class, "E")) {
+      ki entry = (ki) value; // NextTickListEntry
+      sink.tick(entry.a, entry.b, entry.c, entry.d, entry.e);
+    }
+  }
+
+  void chunks(LockstepGame.ChunkSink sink) {
+    for (Object value : (List<?>) LockstepSeeds.read(worlds.world.C, he.class, "g")) {
+      hi chunk = (hi) value; // blocks b, data e, skylightMap f, blocklightMap g
+      if (chunk.e != null)
+        sink.chunk(chunk.j, chunk.k, chunk.b, chunk.e.a, chunk.f.a, chunk.g.a);
+      else {
+        byte[][] arrays = flattened.read(chunk, worlds.generation, chunk::a, chunk::b, // getBlockID, metadata
+            (x, y, z) -> chunk.a(co.a, x, y, z), (x, y, z) -> chunk.a(co.b, x, y, z)); // Sky, Block light
+        sink.chunk(chunk.j, chunk.k, arrays[0], arrays[1], arrays[2], arrays[3]);
+      }
+    }
+    flattened.sweep(worlds.generation);
+  }
+
+  void entities(LockstepGame.EntitySink sink) {
+    for (Object value : worlds.world.b) { // loadedEntityList
+      lq e = (lq) value;
+      double[] position = {e.aP, e.aQ, e.aR, e.aS, e.aT, e.aU};
+      sink.entity(e.aG, name(e), position, e.aV, e.aW, e.ba, e.bh,
+          ((Float) LockstepSeeds.read(e, lq.class, "bn")).floatValue(), e.by, extra(e),
+          (Random) LockstepSeeds.read(e, lq.class, "bv"), e);
+    }
+  }
+
+  static String name(lq entity) {
+    String name = ga.b(entity); // EntityList.getEntityString
+    return name != null ? name : entity instanceof em ? "Player" : "?";
+  }
+
+  private static String extra(lq entity) {
+    if (entity instanceof ez) {
+      ez item = (ez) entity; // item a, age b, delayBeforeCanPickup c; ItemStack c/a/h()
+      return "item=" + item.a.c + ":" + item.a.a + ":" + item.a.h() + ",age=" + item.b + ",pickup="
+          + item.c;
+    }
+    if (entity instanceof gl) // EntityFallingSand blockID a, fallTime b
+      return "block=" + ((gl) entity).a + ",fall=" + ((gl) entity).b;
+    if (entity instanceof kg) // EntityTNTPrimed fuse a
+      return "fuse=" + ((kg) entity).a;
+    if (entity instanceof hl) // EntityLiving health ab
+      return "hp=" + ((hl) entity).ab;
+    return "-";
+  }
+
+  /** Roles by internal class name; class literals, so the intermediary twin gets its own names. */
+  Map<String, String> randomRoles() {
+    Map<String, String> roles = new HashMap<>();
+    roles.put(internal(dj.class), "world"); // World
+    roles.put(internal(lq.class), "entity"); // Entity
+    roles.put(internal(e.class), "block"); // BlockChest
+    roles.put(internal(lz.class), "block"); // BlockFurnace
+    roles.put(internal(pa.class), "block"); // BlockDispenser
+    roles.put(internal(ej.class), "item"); // Item
+    roles.put(internal(ak.class), "tile"); // TileEntityDispenser
+    roles.put(internal(kh.class), "explosion"); // Explosion
+    return roles;
+  }
+
+  private static String internal(Class<?> type) {
+    return type.getName().replace('.', '/');
+  }
+
+  int entityId(Object entity) {
+    return ((lq) entity).aG;
+  }
+
+  int blockId(Object block) {
+    return ((na) block).bn; // Block.blockID
+  }
+}

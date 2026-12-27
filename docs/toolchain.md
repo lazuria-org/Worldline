@@ -18,7 +18,7 @@ inputs in a fresh process.
 ## Find an earlier proof
 
 Use [Atlas](atlas.md) for knowledge queries, coverage units, historical evidence
-and the Worldline 2 dependency matrix. Start with `./wl atlas context chest`.
+and regeneration. See the [runtime guide](runtime.md). Start with `./wl atlas context chest`.
 Use `./wl archive` to check reviewed traces and `./wl baseline` to run the loader.
 
 ## Check the native infrastructure
@@ -60,7 +60,7 @@ for different workloads and CPUs.
 
 ## Reproduce the migration checks
 
-With both Worldline 2 checkouts configured, run the following from this checkout.
+With the private runtime installed, run the following from this checkout.
 
     bash capsules/chamber/oracle/native/parity.sh
     bash capsules/diff/oracle/performance.sh
@@ -127,7 +127,7 @@ Worldline itself. Keep the two entry points distinct.
 | Judge the repository and require complete evidence for release | `./wl gate` and `./wl gate --release` |
 | Compare traces or verify an evidence directory | `./wl diff EXPECTED ACTUAL` and `./wl verify EVIDENCE TRACES` |
 | Queue official server situations in order | `./wl ask KEPT SITUATION...` |
-| Audit raw comparator answers using Worldline 2 | `./wl raw-echo capsules/diff --audit` |
+| Audit raw comparator answers using the JVM comparator | `./wl raw-echo capsules/diff --audit` |
 | Compare optimization candidates and run the storage experiment | `./wl lab` and `./wl cycle` |
 
 Commands return 0 for success in the stated scope, 1 for a disagreement and 2 for
@@ -323,11 +323,8 @@ The separate full terrain replay also checks one far coordinate.
 
 ## Ask the game explicitly
 
-Use the local checkout where Worldline 2 has built the server lockstep driver. In this workspace
-the following environment is available in Ubuntu. Substitute your checkout on other machines.
+Install the [private runtime](runtime.md) in Ubuntu or WSL. Use
 
-    export WORLDLINE2="$HOME/work/m/beta"
-    export WORLDLINE2_EVIDENCE="$HOME/work/m/fast"
     export GAME_JDK="$HOME/.local/share/jdk/8"
     export JAVA_HOME="$HOME/.local/share/jdk/21"
     ./wl doctor --live
@@ -353,9 +350,9 @@ serialization only. Use the wire experiment below for whole-world restarts and c
 
 ## Full inventory and real process restarts
 
-`./wl session --live` needs the Worldline 2 clientstep build (including its runner,
+`./wl session --live` uses the installed clientstep build (including its runner,
 wire-launcher, wire-sync, wire-client, wire-headless and server classes), both local Beta
-JARs, and the two JDKs above. The existing Worldline 2 wire tooling prepares temporary game
+JARs, and the two JDKs above. The JVM wire driver prepares temporary game
 copies on JDK 21. Only the pinned game JVM executes them. The dedicated server and official
 headless client communicate on loopback. Every world and process belongs to this experiment.
 Never point the test at a user save. Both independent runs must match the frozen receipt.
@@ -440,13 +437,11 @@ assesses the submitted rows only. Use the live report to require repeats and inp
 
 ## Find work that already exists
 
-Use `WORLDLINE2` for the built drivers and `WORLDLINE2_EVIDENCE` for the checkout that holds
-the recorded traces. The latter defaults to `WORLDLINE2`. Keep the two choices explicit here.
-The beta checkout can run the Java 8 driver but its archived vanilla PINs name Java 21.
-The fast checkout has the reviewed Java 8 receipts. Mixing their results changes 38 server
-answers on these revisions.
+The installed game and archive profiles have different driver identities.
+The native launcher selects the correct one for each command. Keep the Java 8
+and Java 21 receipts separate.
 
-`./wl archive` checks 118 server cases and 136 client cases from the Java 8 checkout, without
+`./wl archive` checks 118 server cases and 136 client cases from the Java 8 archive, without
 launching the game. It checks both game JAR identities, game JDK, reviewed full receipts, case sets,
 script headers, trace bytes and adjacent hashes. It also cross-checks six server results against
 two independent official and two mapped runs per case stored in W3. It never substitutes an
@@ -502,7 +497,7 @@ of Beta behavior.
 | Lazuli loadbot agent_duo, agent_duo_judge, ledger, registry and rules | Multi-actor ownership and accounting ideas. Its 1.2.5 cases stay separate |
 | Lazuli WorldKit Catalog and Export | Registry TSV input format |
 | Worldline 2 ModScan, GeneratedModInputs and machine-map | Prior inventory and hypotheses for future adapters |
-| Worldline 2 lockstep | Local authority for the pinned server experiment |
+| Installed lockstep | Local authority for the pinned server experiment |
 | Capsule C storage, Echo, Lab and holdout | Transfer kernel, raw search, optimization and independent scoring |
 
 Read [the project skill](../skills/worldline-c-idiomatic/SKILL.md) and the relevant shared

@@ -5,7 +5,7 @@ out=$PWD/$3
 run=$(mktemp -d "$WL_PREP/run-XXXXXX")
 trap 'rm -rf -- "$run"' EXIT
 cd "$run"
-for i in local oracles loaders games evidence toolchains; do ln -s "$WORLDLINE2_EVIDENCE/$i"; done
+for i in local oracles loaders games evidence toolchains; do ln -s "$WL_ARCHIVE/$i"; done
 if [[ ${WL_DOMAIN:-client} == server ]]; then
   mkdir -p .worldline/lockstep
   ln -s "$WL_PREP/.worldline/lockstep/classes" .worldline/lockstep/classes

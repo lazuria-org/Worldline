@@ -110,7 +110,8 @@ static J world_batch(void) {
     add(active, a);
     J links = A();
     EACH(p, field(get(features, name), "partners"))
-    if (has(names, text(p))) add(links, S_(link_name(name, text(p))));
+    if (has(names, text(p)))
+      add(links, S_(link_name(name, text(p))));
     group(&g, L(a), links, get(ruleset, "axes"));
   }
   EACH(a, active) EACH(b, active) if (ai < bi) {
@@ -266,12 +267,12 @@ static void complete_trace(T script_, T trace) {
 }
 static J world_identity(T palette) {
   T dir = path(replay_dir(), "tank");
-  need(eq(filehash(path(env("WORLDLINE2"), "local/workspaces/b1.7.3/jars/minecraft_server.jar")), SERVER_JAR),
+  need(eq(filehash(path(env("WL_GAME"), "local/workspaces/b1.7.3/jars/minecraft_server.jar")), SERVER_JAR),
        "wrong game JAR");
   J driver = O("ask.sh", S_(filehash(path(dir, "ask.sh"))));
   EACH(v, children(dir))
   if (prefix(text(v), "Tank") && suffix(text(v), ".java"))
-      set(driver, text(v), S_(filehash(path(dir, text(v)))));
+    set(driver, text(v), S_(filehash(path(dir, text(v)))));
   return O("jar", S_(SERVER_JAR), "runtime",
            S_(fmt("official server b1.7.3, jar 033a127e4a25a60b, Java 1.8.0_514-b01, tank of %s", palette)),
            "driver", driver);

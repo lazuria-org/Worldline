@@ -1,0 +1,59 @@
+schema=2
+game=1.2.5
+variant=vanilla
+domain=client-simulation
+official.server.sha256=19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1
+official.client.sha256=c1c3740a912ef523a8bd46605ab5708643498330140cba175c7ce6f177e468e1
+mapped.twin=retromcp-1.2.5
+jdk=temurin-21.0.13+9
+# Every twin JVM runs with -XX:hashCode=2 (identity hash 1): World.scheduledTickSet bins turn into
+# trees and equal hashes in a tree bin are ordered by identity hash, as in the 1.2.5 server lockstep.
+jvm.options=-XX:+UnlockExperimentalVMOptions -XX:hashCode=2
+evidence.sha256=bc7c0aecddeeb5ebf575c6f234558cbcccd840b8e5da22dd274727c5d25e5b34
+inputs=mod-surface-scoped 1.2.5 client lockstep cases (28 headless cases including cov-community-gaps-125 and sound-wheel-125 plus 7 connect cases under connect/)
+twins=official,mapped
+divergence=0
+# JaCoCo 0.8.12 over the official 1.2.5 client JAR, merged across the 28 headless and 7 connect frozen runs; see docs/reference/client-simulation.md.
+coverage.official.logic.instructions=204399/240293
+coverage.official.logic.branches=17477/23886
+coverage.official.logic.methods=4880/5741
+coverage.official.network.instructions=8912/12985
+coverage.official.network.branches=454/843
+coverage.official.network.methods=463/656
+coverage.official.render.instructions=71397/81646
+coverage.official.render.branches=3014/3905
+coverage.official.render.methods=676/743
+coverage.official.gl.instructions=208/3101
+coverage.official.gl.branches=11/218
+coverage.official.gl.methods=21/94
+coverage.official.sound.instructions=63/43491
+coverage.official.sound.branches=0/4174
+coverage.official.sound.methods=3/914
+coverage.official.library.instructions=0/2830
+coverage.official.library.branches=0/202
+coverage.official.library.methods=0/208
+coverage.official.all.instructions=284979/384346
+coverage.official.all.branches=20956/33228
+coverage.official.all.methods=6043/8356
+coverage.official.mod-used.instructions=128922/151204
+coverage.official.mod-used.branches=9659/12986
+coverage.official.mod-used.methods=2652/2975
+coverage.floor.official.logic.instructions=84
+coverage.floor.official.logic.branches=72
+coverage.floor.official.logic.methods=84
+coverage.floor.official.network.instructions=68
+coverage.floor.official.network.branches=53
+coverage.floor.official.render.instructions=86
+coverage.floor.official.mod-used.instructions=84
+coverage.floor.official.mod-used.branches=74
+qualified.commit=be46b82ab
+# JVM hooks of ClientstepRewriter and the 1.2.5 driver, each with why it only removes JVM
+# nondeterminism; the ChunkCoordIntPair lines match the 1.2.5 LockstepAgent policy and wire PIN.
+hazard.1=sj comparable a b
+hazard.1.reason=client ChunkCoordIntPair hashes x^z, so Java 8+ HashMap bins treeify and break ties by identity hash; a compareTo over (x, z), consistent with equals, picks one of the orders the JVM may produce (lockstep: comparable abl a b)
+hazard.2=net/minecraft/src/ChunkCoordIntPair comparable chunkXPos chunkZPos
+hazard.2.reason=the mapped twin's ChunkCoordIntPair, the same treeification tie-break as hazard.1
+hazard.3=ce#a()V drain
+hazard.3.reason=client ThreadedFileIOBase (mapped: ThreadedFileIOBase.waitForFinish) writes chunks on its own thread; waiting for it after each world load, after each singleplayer tick and before the trace ends fixes the thread timing to one the real client can have, and AnvilChunkLoader serves a still-queued chunk from memory without racing an unpopped writeNextIO flush
+hazard.4=java/util/Random#<init>()V seeded
+hazard.4.reason=every game new Random() site gets a fixed seed by owner class, method and ordinal (ClientstepRandom), Math.random() is seeded, and System.currentTimeMillis/nanoTime read the virtual clock

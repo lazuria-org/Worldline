@@ -17,6 +17,8 @@
 #include "mods.h"
 #include "wire.h"
 #include "evaluation.h"
+#include "research.h"
+#include "sensitivity.h"
 #include "checks.h"
 #include "pilot.h"
 // clang-format on
@@ -26,6 +28,11 @@ static const struct {
     {"doctor", "--live"},
     {"skills", "[NAME]"},
     {"archive", ""},
+    {"evidence", "[GAME/VARIANT/DOMAIN]"},
+    {"census", ""},
+    {"sensitivity", "[MUTANT [CASE]]"},
+    {"proof", "server|client|seams|lighting|terrain|census|saves|render|realtime|wire|protocol "
+              "[CASE|verify|preflight] [--game ID]"},
     {"inventory", "--mods A B"},
     {"coverage", "--full FILE"},
     {"session", "--live"},
@@ -174,7 +181,8 @@ int main(int argc, char **argv) {
     puts("Worldline b1.7.3 development and evidence. See docs/toolchain.md.");
     for (int j = 0; commands[j].cmd; j++)
       printf("  ./wl %s %s\n", commands[j].cmd, commands[j].usage);
-    puts("  ./wl atlas --help\n  ./wl baseline client|server --live NEW_FOLDER [JOBS [CASE]]\n  ./wl chambers CAPSULE NEW_FOLDER "
+    puts("  ./wl runtime --help\n  ./wl jvm COMMAND [ARGS]\n  ./wl atlas --help\n  ./wl baseline "
+         "client|server --live NEW_FOLDER [JOBS [CASE]]\n  ./wl chambers CAPSULE NEW_FOLDER "
          "JOBS SECONDS\n  ./wl sdk | playtest | profile | diff | verify | ask | replay | lab | queue | "
          "raw-echo");
     return 0;
@@ -193,6 +201,25 @@ int main(int argc, char **argv) {
   cap = env("CAPSULE_C");
   tmp = env("WL_TMP");
   command = argv[1];
+  if (eq(command, "sensitivity") && argc > 2)
+    return run_sensitivity(argc, argv);
+  if (eq(command, "proof"))
+    return run_proof(argc, argv);
+  if (eq(command, "census") || eq(command, "evidence") || eq(command, "sensitivity")) {
+    J report = NULL;
+    if (eq(command, "evidence")) {
+      need(argc == 2 || argc == 3, "see ./wl evidence --help");
+      J records = evidence_records();
+      report = argc == 3
+                   ? field(records, argv[2])
+                   : O("scope", S_("historical receipts"), "count", N(size(records)), "records", records);
+    } else {
+      need(argc == 2, "unexpected arguments");
+      report = eq(command, "census") ? research_census() : sweep_summary();
+    }
+    puts(dump(report, JSON_INDENT(2)));
+    return 0;
+  }
   if (eq(command, "atlas")) {
     int rc = atlas_command(argc, argv);
     need(!fflush(stdout) && !ferror(stdout), "output failed");

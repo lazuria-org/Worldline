@@ -1,6 +1,5 @@
-# Queue adapter for the existing comparator. Keep the class identity identical to direct audits.
-test -d "${WORLDLINE2:-}/platform" || exit 3
+# This identity is stored in the published cases, independently of Playtest.
 main=DiffOracle
 name='worldline-2 DomainTraceDiff'
-mapfile -t deps < <(find "$WORLDLINE2/platform" "$WORLDLINE2/playtest" -type d -path '*/src/main/java' | LC_ALL=C sort)
-sourcepath=$(IFS=:; echo "${deps[*]}")
+sourcepath=$dir/oracle/reference
+deps=("$sourcepath")

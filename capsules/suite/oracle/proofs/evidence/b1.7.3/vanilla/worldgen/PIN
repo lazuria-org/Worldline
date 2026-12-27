@@ -1,0 +1,22 @@
+schema=2
+game=b1.7.3
+domain=worldgen
+official.server.sha256=033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d
+official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
+mapped.twin=retromcp-b1.7.3
+jdk=temurin-1.8.0_514-b01
+variant=vanilla
+evidence.sha256=6116cf1b8091a7721210eadf85aff45aaa8b85e990348d6c2bd0877ff36462fb
+inputs=61 terrain oracle traces (seeds.txt, origin-halo-seeds.txt, real-start-seeds.txt, targeted-cases.txt)
+twins=official,mapped
+divergence=0
+# JaCoCo 0.8.12 over the mapped b1.7.3 twin across 42 worldgen classes (55 runs; 187 dead branches in unreachable.tsv); see docs/reference/worldgen.md.
+coverage.mapped.vanilla41.lines=1995/2046
+coverage.mapped.vanilla41.branches=1400/1470
+coverage.mapped.reachable.branches=1400/1427
+coverage.mapped.vanilla41.instructions=14353/14595
+coverage.floor.mapped.vanilla41.lines=97
+coverage.floor.mapped.vanilla41.branches=95
+coverage.floor.mapped.reachable.branches=98
+coverage.floor.mapped.vanilla41.instructions=98
+qualified.commit=ff5772c16

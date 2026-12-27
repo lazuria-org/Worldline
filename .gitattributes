@@ -1,2 +1,6 @@
 * text=auto eol=lf
 *.bin binary
+# Verbatim proof inputs. The last column of a ledger can be empty.
+capsules/suite/oracle/proofs/** -text
+capsules/suite/oracle/proofs/**/ledger.tsv whitespace=-blank-at-eol
+*.tar.gz binary

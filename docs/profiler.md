@@ -3,7 +3,7 @@
 Run from Linux x64 or WSL with Clang, Bash, unzip, an executable /dev/shm,
 Capsule C, GAME_JDK set to the prepared JDK 8 and JAVA_HOME set to JDK 21.
 Live runs also require the [paired baseline](baseline.md) environment, including
-WORLDLINE2_EVIDENCE. The profiler is independent of Lazuli Loader. It uses the
+the [private runtime](runtime.md). The profiler is independent of Lazuli Loader. It uses the
 same C JVMTI agent on both sides. All meter flags are opt-in.
 
 ## Observe a game

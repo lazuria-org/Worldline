@@ -3,9 +3,22 @@
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 export WL_SOURCE=$here
+export WL_RUNTIME=${WL_RUNTIME:-${HOME:?}/.local/share/worldline/independent-3}
+case "$WL_RUNTIME" in /*) ;; *) echo 'WL_RUNTIME must be an absolute path' >&2; exit 2;; esac
+export WL_GAME=$WL_RUNTIME/game WL_ARCHIVE=$WL_RUNTIME/archive
+# The receipt pins the bytes of historical JVM launchers. Their private
+# environment slot always points at this installation, regardless of caller.
+unset WORLDLINE2_EVIDENCE
+export WORLDLINE2=$WL_GAME
+if [ -z "${PLAYTEST_HOME:-}" ] && [ -d "$WL_RUNTIME/distribution/playtest" ]; then
+  export PLAYTEST_HOME=$WL_RUNTIME/distribution/playtest
+fi
 export CAPSULE_C="${CAPSULE_C:-$here/../capsule-c}"
 # Keep the native edit loop independent of the JVM.
 case "${1:-}" in
+  runtime)
+    shift
+    exec bash "$here/capsules/suite/oracle/runtime/runtime.sh" "$@" ;;
   playtest)
     shift
     exec bash "$here/capsules/suite/oracle/playtest.sh" "$@" ;;
@@ -30,7 +43,7 @@ case "${1:-}" in
   check|gate)
     case " $* " in
       *" --live "*) ;;
-      *) unset WORLDLINE2 WORLDLINE2_EVIDENCE GAME_JDK WORLDLINE_SDK CLASSPATH ;;
+      *) unset WORLDLINE2 WL_GAME WL_ARCHIVE GAME_JDK WORLDLINE_SDK CLASSPATH ;;
     esac
     sh "$here/wl" sdk --self || exit 2
     "$here/capsules/replay/oracle/run.sh" || exit 2
@@ -75,8 +88,8 @@ case "${1:-}" in
         if [ "$#" -ge 2 ]; then mkdir -p -- "$1"; fi
         "$t/ask" "$here/capsules/ask/oracle/server-b1.7.3.sh" "$@" ;;
       replay)
-        if [ "$#" -ne 3 ] || [ "$3" != --live ] || [ -z "${WORLDLINE2:-}" ] || [ -z "${GAME_JDK:-}" ]; then
-          echo "usage: set WORLDLINE2 and GAME_JDK, then ./wl replay SUITE|--all --live" >&2
+        if [ "$#" -ne 3 ] || [ "$3" != --live ] || [ ! -d "$WL_GAME" ] || [ -z "${GAME_JDK:-}" ]; then
+          echo "usage: install private game inputs and set GAME_JDK, then ./wl replay SUITE|--all --live" >&2
           exit 2
         fi
         driver=$here/capsules/replay/oracle
@@ -109,4 +122,13 @@ if [ -z "${JAVA_HOME:-}" ]; then
   fi
   export JAVA_HOME
 fi
+if [ "${1:-}" = proof ] && [ "${2:-}" = render ] || [ "${1:-}" = sensitivity ]; then
+  gl=${WL_GL_PREFIX:-$HOME/.local/share/worldline/render-dev}
+  if [ -r "$gl/include/EGL/egl.h" ]; then
+    lib=$gl/lib/$(gcc -dumpmachine)
+    export CPATH="$gl/include${CPATH:+:$CPATH}" LIBRARY_PATH="$lib${LIBRARY_PATH:+:$LIBRARY_PATH}"
+    export LD_LIBRARY_PATH="$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  fi
+fi
+if [ "${1:-}" = jvm ]; then shift; exec bash "$here/capsules/suite/oracle/runtime/jvm.sh" "$@"; fi
 exec bash "$here/capsules/chamber/oracle/native/run.sh" "$@"

@@ -1,0 +1,251 @@
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Normalizes a raw captured Protocol 14 or Protocol 29 single-client stream into canonical
+ * {@code wire-trace 2} format: each direction in the order the game sent it, every line with the
+ * server tick that first sees it. Rules N1, N2, N5 and N6 apply to Protocol 14; Protocol 29
+ * extends N6 and adds N7 ({@code 0xC9 PlayerInfo}), N8 ({@code 0x02 Handshake} port), and N9
+ * ({@code 0x69} progress dedup).
+ */
+public final class WireNormalizer {
+  static final Pattern ENTITY_REF = Pattern.compile("@E\\((-?\\d+)\\)");
+  static final Pattern PICKUP_POS = Pattern.compile(
+      "pos=\\((-?\\d+),(-?\\d+),(-?\\d+)\\) vel=\\(-?\\d+,-?\\d+,-?\\d+\\)");
+  static final Pattern VEL_FIELD = Pattern.compile("vel=\\((-?\\d+),(-?\\d+),(-?\\d+)\\)");
+  static final Pattern MOB_ROT = Pattern.compile("rot=\\(-?\\d+,-?\\d+(?:,-?\\d+)?\\)");
+  static final Pattern PING_FIELD = Pattern.compile("ping=-?\\d+");
+  static final Pattern HOST_PORT = Pattern.compile(";127\\.0\\.0\\.1:\\d+");
+
+  private WireNormalizer() {
+  }
+
+  public static final class Result {
+    public final String traceText;
+    public final String rawDumpText;
+    public final int normalizedCount;
+    public final int entityCount;
+    public final int chunkCount;
+    public final int unknownCount;
+
+    Result(String traceText, String rawDumpText, int normalizedCount, int entityCount,
+        int chunkCount, int unknownCount) {
+      this.traceText = traceText;
+      this.rawDumpText = rawDumpText;
+      this.normalizedCount = normalizedCount;
+      this.entityCount = entityCount;
+      this.chunkCount = chunkCount;
+      this.unknownCount = unknownCount;
+    }
+  }
+
+  public static Result normalize(List<WirePacket> rawPackets) {
+    return normalize(rawPackets, 14, "b1.7.3");
+  }
+
+  public static Result normalize(List<WirePacket> rawPackets, int protocol, String version) {
+    String rawDump = formatRaw(rawPackets);
+    Map<Integer, String> entityMap = new LinkedHashMap<>();
+    List<NormalizedEntry> s2cOut = new ArrayList<>();
+    List<NormalizedEntry> c2sOut = new ArrayList<>();
+    Stats stats = new Stats();
+
+    normalizeS2C(rawPackets, protocol, entityMap, s2cOut, stats);
+    normalizeC2S(rawPackets, protocol, entityMap, c2sOut, stats);
+
+    int total = c2sOut.size() + s2cOut.size();
+    StringBuilder sb = new StringBuilder();
+    sb.append("wire-trace 2\n");
+    sb.append("protocol ").append(protocol).append('\n');
+    sb.append("version ").append(version).append('\n');
+    sb.append("seed ").append(WireServerHandle.SEED).append('\n');
+    sb.append("packets ").append(total).append(" c2s=").append(c2sOut.size())
+        .append(" s2c=").append(s2cOut.size()).append('\n');
+    sb.append("entities ").append(entityMap.size()).append('\n');
+    sb.append("chunks ").append(stats.chunks).append('\n');
+    sb.append("unknown ").append(stats.unknowns).append('\n');
+    appendStream(sb, null, c2sOut);
+    appendStream(sb, null, s2cOut);
+    sb.append("end ").append(total + 9).append('\n');
+    return new Result(sb.toString(), rawDump, total, entityMap.size(),
+        stats.chunks, stats.unknowns);
+  }
+
+  private static void normalizeS2C(List<WirePacket> rawPackets, int protocol,
+      Map<Integer, String> entityMap, List<NormalizedEntry> out, Stats stats) {
+    long lastTime = Long.MIN_VALUE;
+    Set<String> velSeenInPhase = new HashSet<>();
+    Map<String, String> playerInfoState = new HashMap<>();
+    Map<String, String> progressState = new HashMap<>();
+
+    for (WirePacket pkt : rawPackets) {
+      if (!WireDecoder.S2C.equals(pkt.direction())) {
+        continue;
+      }
+      if (pkt.unknown()) {
+        stats.unknowns++;
+        out.add(new NormalizedEntry(WireDecoder.S2C, pkt.packetId(), pkt.name(),
+            pkt.rawFields(), pkt.rawSha256(), pkt.tick()));
+        continue;
+      }
+      int id = pkt.packetId();
+      if (id == 0x04) {
+        lastTime = checkTime(pkt, lastTime);
+      } else if (id == 0x33) {
+        stats.chunks++;
+      }
+      if (id >= 0x1E && id <= (protocol == 29 ? 0x23 : 0x22)) {
+        continue;
+      }
+      if (id == 0x09) {
+        lastTime = Long.MIN_VALUE;
+        velSeenInPhase.clear();
+        progressState.clear();
+      } else if (protocol == 29 && (id == 0x64 || id == 0x65)) {
+        progressState.clear();
+      }
+      boolean hasEntity = pkt.rawFields().contains("@E(");
+      String fields = remapEntities(pkt.rawFields(), entityMap);
+      String rawHash = hasEntity ? "normalized(entity-id)" : pkt.rawSha256();
+      if (id == 0x15) {
+        fields = PICKUP_POS.matcher(fields).replaceFirst("pos=(NORM) vel=(NORM)");
+        rawHash = "normalized(pickup-scatter)";
+      } else if (id == 0x1C) {
+        fields = VEL_FIELD.matcher(fields).replaceFirst("vel=(NORM)");
+        if (!velSeenInPhase.add(fields)) {
+          continue;
+        }
+        rawHash = "normalized(entity-vel)";
+      } else if (id == 0x18) {
+        fields = MOB_ROT.matcher(fields).replaceAll("rot=(NORM)");
+        rawHash = "normalized(mob-yaw)";
+      } else if (id == 0xC9) {
+        fields = PING_FIELD.matcher(fields).replaceFirst("ping=NORM");
+        String prev = playerInfoState.put(playerInfoKey(fields), fields);
+        if (fields.equals(prev)) {
+          continue;
+        }
+        rawHash = "normalized(player-ping)";
+      } else if (protocol == 29 && id == 0x69) {
+        int valIdx = fields.indexOf(" val=");
+        String barKey = valIdx > 0 ? fields.substring(0, valIdx) : fields;
+        if (fields.equals(progressState.put(barKey, fields))) {
+          continue;
+        }
+      }
+      out.add(new NormalizedEntry(WireDecoder.S2C, id, pkt.name(), fields, rawHash, pkt.tick()));
+    }
+  }
+
+  /** The world time only grows within a dimension (Packet4UpdateTime every 20 ticks). */
+  static long checkTime(WirePacket pkt, long lastTime) {
+    if (pkt.timeValue() < 0 || pkt.timeValue() < lastTime) {
+      throw new IllegalStateException("invalid UpdateTime sequence: " + pkt.timeValue());
+    }
+    return pkt.timeValue();
+  }
+
+  static void normalizeC2SFiltered(List<WirePacket> rawPackets, String tagFilter, int protocol,
+      Map<Integer, String> entityMap, List<NormalizedEntry> out, int[] kaAndUnknown) {
+    Boolean lastFlying = null;
+    for (WirePacket pkt : rawPackets) {
+      if ((tagFilter != null && !tagFilter.equals(pkt.clientTag()))
+          || !WireDecoder.C2S.equals(pkt.direction())) {
+        continue;
+      }
+      if (pkt.unknown()) {
+        kaAndUnknown[1]++;
+        lastFlying = null;
+        out.add(new NormalizedEntry(WireDecoder.C2S, pkt.packetId(), pkt.name(),
+            pkt.rawFields(), pkt.rawSha256(), pkt.tick()));
+        continue;
+      }
+      int id = pkt.packetId();
+      if (id == 0x0A) {
+        if (lastFlying != null && lastFlying.booleanValue() == pkt.onGround()) {
+          continue;
+        }
+        lastFlying = Boolean.valueOf(pkt.onGround());
+      } else {
+        lastFlying = null;
+      }
+      boolean hasEntity = pkt.rawFields().contains("@E(");
+      String fields = remapEntities(pkt.rawFields(), entityMap);
+      String rawHash = hasEntity ? "normalized(entity-id)" : pkt.rawSha256();
+      if (protocol == 29 && id == 0x02 && HOST_PORT.matcher(fields).find()) {
+        fields = HOST_PORT.matcher(fields).replaceFirst(";127.0.0.1:PORT");
+        rawHash = "normalized(ephemeral-port)";
+      }
+      out.add(new NormalizedEntry(WireDecoder.C2S, id, pkt.name(), fields, rawHash, pkt.tick()));
+    }
+  }
+
+  private static void normalizeC2S(List<WirePacket> rawPackets, int protocol,
+      Map<Integer, String> entityMap, List<NormalizedEntry> out, Stats stats) {
+    int[] counts = new int[2];
+    normalizeC2SFiltered(rawPackets, null, protocol, entityMap, out, counts);
+    stats.unknowns += counts[1];
+  }
+
+  static String playerInfoKey(String fields) {
+    int idx = fields.indexOf(" online=");
+    return idx > 0 ? fields.substring(0, idx) : fields;
+  }
+
+  static void appendStream(StringBuilder sb, String dirOverride, List<NormalizedEntry> list) {
+    int seq = 0;
+    for (NormalizedEntry e : list) {
+      seq++;
+      sb.append(dirOverride == null ? e.dir : dirOverride).append(' ').append(seq).append(' ')
+          .append(WirePacket.hexId(e.id)).append(' ').append(e.name).append(' ')
+          .append(e.fields);
+      if (e.tick > 0) {
+        sb.append(" t=").append(e.tick);
+      }
+      sb.append(" raw_sha256=").append(e.rawSha256).append('\n');
+    }
+  }
+
+  static String remapEntities(String rawFields, Map<Integer, String> map) {
+    Matcher m = ENTITY_REF.matcher(rawFields);
+    StringBuilder sb = new StringBuilder();
+    while (m.find()) {
+      int rawId = Integer.parseInt(m.group(1));
+      String mapped = map.computeIfAbsent(rawId, k -> "E" + (map.size() + 1));
+      m.appendReplacement(sb, mapped);
+    }
+    m.appendTail(sb);
+    return sb.toString();
+  }
+
+  static String formatRaw(List<WirePacket> packets) {
+    StringBuilder sb = new StringBuilder();
+    for (WirePacket p : packets) {
+      String dirCol = p.clientTag().isEmpty() ? p.direction() : p.clientTag() + ":" + p.direction();
+      sb.append(p.globalSeq()).append('\t').append(dirCol).append('\t')
+          .append(p.dirSeq()).append('\t').append(WirePacket.hexId(p.packetId())).append('\t')
+          .append(p.name()).append('\t').append(p.rawFields())
+          .append("\tt=").append(p.tick())
+          .append("\traw_len=").append(p.rawLength())
+          .append("\traw_sha256=").append(p.rawSha256()).append('\n');
+    }
+    return sb.toString();
+  }
+
+  private static final class Stats {
+    int chunks;
+    int unknowns;
+  }
+
+  /** One trace line; {@code tick} is the server tick that first sees the packet (0: none). */
+  record NormalizedEntry(String dir, int id, String name, String fields, String rawSha256,
+      int tick) {
+  }
+}

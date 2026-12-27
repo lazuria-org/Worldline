@@ -6,7 +6,7 @@ with game objects. This path requires no Java 21 workbench, Rust or Python.
 
 ## Run
 
-Set WORLDLINE2 and GAME_JDK as described in the [guide](toolchain.md). Use a local
+Install the private runtime and set GAME_JDK as described in the [guide](toolchain.md). Use a local
 Beta 1.7.3 server JAR and the pinned Java 8 build. No player saves are involved.
 
     ./wl replay world --live

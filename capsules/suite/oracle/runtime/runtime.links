@@ -1,0 +1,11 @@
+archive/games ../src/games
+archive/loaders ../src/loaders
+archive/local ../inputs
+archive/oracles ../src/oracles
+archive/platform ../src/platform
+archive/playtest ../src/playtest
+archive/toolchains ../src/toolchains
+game/local ../inputs
+game/platform ../src/platform
+game/playtest ../src/playtest
+game/toolchains ../src/toolchains

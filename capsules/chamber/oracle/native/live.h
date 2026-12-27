@@ -1,11 +1,9 @@
 /* Per-question scratch and a bounded process pool. The game always starts in a fresh VM. */
 static T official_script(void) { return path(root, "capsules/ask/oracle/server-b1.7.3.sh"); }
 static T game_java(void) { return path(env("GAME_JDK"), "bin/java"); }
-static T game_jar(void) {
-  return path(env("WORLDLINE2"), "local/workspaces/b1.7.3/jars/minecraft_server.jar");
-}
+static T game_jar(void) { return path(env("WL_GAME"), "local/workspaces/b1.7.3/jars/minecraft_server.jar"); }
 static T driver_path(void) {
-  T dir = path(env("WORLDLINE2"), ".worldline/lockstep"), best = NULL;
+  T dir = path(env("WL_GAME"), ".worldline/lockstep"), best = NULL;
   struct timespec latest = {0};
   EACH(v, children(dir)) if (prefix(text(v), "classes-")) {
     T p = path(dir, text(v));
@@ -241,7 +239,7 @@ static J doctor(void) {
     set(req, k, access(f, X_OK) ? Z : S_(f));
   }
   set(req, "ram", access("/dev/shm", W_OK | X_OK) ? Z : S_("/dev/shm"));
-  STRS(k, "GAME_JDK", "WORLDLINE2", "WORLDLINE2_EVIDENCE", "JAVA_HOME")
+  STRS(k, "GAME_JDK", "WL_GAME", "WL_ARCHIVE", "JAVA_HOME")
   set(environment, k, getenv(k) ? S_(getenv(k)) : Z);
   T release = s(properties(path(jdk, "release")), "JAVA_RUNTIME_VERSION");
   J out = O("required", req, "environment", environment, "tools", S_(replace(release, "\"", "")));

@@ -72,7 +72,7 @@ int main(void){
  }
 }
 C
-sources=$(find "$WORLDLINE2/platform" "$WORLDLINE2/playtest" -path '*/src/main/java' -type d | paste -sd:)
+sources=$PWD/capsules/diff/oracle/reference
 javac -nowarn -proc:none -d "$w" -sourcepath "$sources" "$w/Test.java"
 clang -O3 -Icapsules/diff "$w/t.c" capsules/diff/diff.c capsules/base/base.c -o "$w/t"
 stat -c '%n %s bytes' "$w/t"

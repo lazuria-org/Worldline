@@ -106,7 +106,7 @@ static void compile_game(T src, T cp, T out) {
   need(!run(cmd, NULL, NULL, NULL, NULL), "game driver compilation failed");
 }
 static J capture_wire(void) {
-  T dir = make_room("wire"), steps = path(env("WORLDLINE2"), ".worldline/clientstep"),
+  T dir = make_room("wire"), steps = path(env("WL_GAME"), ".worldline/clientstep"),
     classes = path(steps, "classes"), tool = path(env("JAVA_HOME"), "bin/java"),
     version = path(dir, "version");
   J twin = identify();
@@ -118,7 +118,7 @@ static J capture_wire(void) {
     commands_ = D();
   STRS(side, "server", "client") {
     bool client = eq(side, "client");
-    T original = client ? path(env("WORLDLINE2"), "local/workspaces/b1.7.3/jars/minecraft.jar") : game_jar();
+    T original = client ? path(env("WL_GAME"), "local/workspaces/b1.7.3/jars/minecraft.jar") : game_jar();
     T runtime = fmt("%s/%s.jar", dir, side), out = path(dir, side);
     need(eq(filehash(original), s(id, side)) && !mkdir(out, 0700), "wrong game archive");
     J prep = L(S_("timeout"), S_("90"), S_(tool), S_("--add-exports"),

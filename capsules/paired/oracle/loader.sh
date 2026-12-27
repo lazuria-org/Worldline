@@ -30,7 +30,7 @@ fi
 show local/mods; show local; show loaders/mods; show loaders
 show "evidence/b1.7.3/lazuli-loader/$WL_DOMAIN-simulation"; show evidence/b1.7.3/lazuli-loader; show evidence/b1.7.3; show evidence
 for i in oracles games toolchains; do ln -s "$base/$i" "$view/$i"; done
-export WORLDLINE2_EVIDENCE=$view
+export WL_ARCHIVE=$view
 for i in local loaders evidence; do ln -sfn "$view/$i" "$i"; done
 # The driver holds the hook class's name as a constant. A constant carries its own length, so another name fits.
 if [[ $WL_DOMAIN == server ]]; then
