@@ -15,6 +15,43 @@ JDK. Live wire preparation uses unzip to hash classpath content independently
 of generated ZIP timestamps. The official game runs with its original runtime
 inputs in a fresh process.
 
+## Check the native infrastructure
+
+Run the [target suite](../capsules/wl/oracle/targets/run.sh) from the root, with a fresh
+output directory for each invocation. The commands below are independent. Run each native
+test on the named machine using Clang. For Windows x64 use WSL, Zig 0.14.1 and an NTFS
+output directory. WSL launches the PE executables directly on Windows.
+
+    bash capsules/wl/oracle/targets/run.sh linux-x64 /tmp/wl-linux
+    bash capsules/wl/oracle/targets/run.sh linux-arm64 /tmp/wl-linux-arm
+    bash capsules/wl/oracle/targets/run.sh macos-x64 /tmp/wl-intel
+    bash capsules/wl/oracle/targets/run.sh macos-arm64 /tmp/wl-apple
+    bash capsules/wl/oracle/targets/run.sh windows-x64 local/wl-windows
+
+On Linux x64, these optional checks use Zig and, for ARM, qemu-aarch64-static.
+
+    bash capsules/wl/oracle/targets/run.sh linux-arm64 /tmp/wl-arm-emu emulated
+    bash capsules/wl/oracle/targets/run.sh macos-x64 /tmp/wl-intel-link link
+    bash capsules/wl/oracle/targets/run.sh macos-arm64 /tmp/wl-apple-link link
+
+The six libraries and nine commands use synthetic data and a small C driver. Two separate
+rounds must match the reviewed transcript. Only wall time and peak memory values vary.
+Inspect the platform, compiler version, final TSV line and outputs before replacing a row
+in [targets.tsv](../targets.tsv). The initial collectors used Clang 18 on Linux x64 and
+Zig 0.14.1 for the other binaries. The release gate requires matching native executions
+on all five targets for the same source and probe. Any production source, contract, platform
+adapter or probe edit invalidates the set. Keep receipt changes separate from candidates,
+with the reason and provenance in the judge commit. No hosted workflow is required.
+
+This scope excludes the full SDK, profiler integration, JVM, mods, loader and game.
+Use the separate live profiles and Playtest scenarios for those claims.
+
+Each command also has a short independent workload in `oracle/work.sh`. On a quiet
+reference machine, run `./capc time capsules/ask` to compare complete process time.
+The benchmark includes driver startup. It uses synthetic answers. An initial time
+can be recorded with `./capc record capsules/ask --time-only`. Keep separate records
+for different workloads and CPUs.
+
 ## Reproduce the migration checks
 
 With both Worldline 2 checkouts configured, run the following from this checkout.
