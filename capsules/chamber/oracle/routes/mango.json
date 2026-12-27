@@ -1,0 +1,12 @@
+{
+  "schema": 1, "game": "b1.7.3", "variant": "mango-volume-3", "seed": 777777,
+  "quantity": 1, "deadline": 240, "guest": false,
+  "sources": [
+    {"id": "pipe", "mod": "buildcraft-transport", "offers": ["15:0"]}
+  ],
+  "sinks": [
+    {"id": "chest", "mod": "minecraft", "accepts": ["15:0"], "policy": "deliver"},
+    {"id": "macerator", "mod": "ic2", "accepts": ["15:0"], "policy": "reference"}
+  ],
+  "axes": {"face": ["west", "east", "down", "up", "north", "south"]}
+}

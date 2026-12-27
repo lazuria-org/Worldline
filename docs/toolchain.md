@@ -393,6 +393,45 @@ hash-matched archives and no additional configuration. This probe tests one work
 and attributes its output by registered ID. If the pair does not produce comparable distinct
 outputs, the answer is unresolved. Other recipes and loader families require separate adapters.
 
+## Pipe transfers between mods
+
+`./wl routes mango` expands an explicit source, receivers and six faces into twelve
+experiments. Pass a JSON manifest instead to join different mods on exact offered and
+accepted material IDs. Add axes for more conditions. The planner covers pairs per route,
+or every combination with `--all`. Only the reviewed Mango plan has a live driver.
+
+    ./wl routes mango --template --out local/template.json
+    ./wl routes mango --live --out local/mango-run
+    ./wl routes mango --observations local/mango-run/host1.json --reference local/mango-run/solo1.json
+
+For live runs, set MANGO_GAME to a prepared Mango Pack Volume 3 .minecraft directory with
+its mods, jarmods, JarModAgent, lazuli-jarmods.jar and settings. Set LAZURIA to a built
+LazuriaLoader 0.1.0 checkout (client, launch, nullgl, named game, mappings and dependencies),
+MANGO_LIBS to the launcher's cached library directory and GAME_JDK to Java 8.
+Use JDK 21 tools, Bash, unzip and tar. Only run trusted packs. Leave loopback port 28973
+free. Four new game processes use temporary worlds. The probe warms up the game, loads
+the fixture chunks explicitly and disables host chunk unloading during the transfer. The command retains local logs, input
+hashes, raw observations and report.json in a new directory. Keep them out of Git.
+
+Each run injects one iron ore through the BuildCraft 2.1.1 API into two cobblestone pipes
+per route. Count the destination, other slots, pipe contents and drops after 240 world ticks.
+An empty chest must receive the ore. An unpowered IC2 1.00 macerator is compared against
+singleplayer on the same loader, with slot 0 as the input. A matching ejection can pass
+equivalence. Read `outcome` to learn whether delivery worked. First arrival is diagnostic.
+The two runs on each side must agree including arrival time. An incomplete run, changed
+registry, missing reference or unstable answer cannot approve a live comparison.
+The host has no connected guest. This does not cover extraction, Logistics Pipes, rendering
+or an unmodified singleplayer loader baseline.
+
+For supplied observations, use the plan and case objects from the template. Supply the
+same nonempty input identity in both files and record the actual injected quantity, readiness
+and elapsed ticks. Use zero for first arrival when nothing reached the input. With
+`guest: true` supply guest and host observations at the same revision. A different revision
+is unresolved. Policies are `deliver` (all units stored), `reject` (no observed input
+arrival and no remaining inventory) and `reference` (equal terminal counts). Supplying a
+reference also checks the other policies against its settled state. This offline mode
+assesses the submitted rows only. Use the live report to require repeats and input hashes.
+
 ## Find work that already exists
 
 Use `WORLDLINE2` for the built drivers and `WORLDLINE2_EVIDENCE` for the checkout that holds

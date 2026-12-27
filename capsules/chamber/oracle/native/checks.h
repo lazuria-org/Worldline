@@ -140,7 +140,8 @@ static void check_sessions(void) {
   J broken = data("inventory.evidence.json"), body = field(broken, "session"),
     server = field(get(get(body, "legs"), "deposit"), "server");
   EACH(line, server)
-  if (linei) json_array_set(server, linei, S_(replace(text(line), "1:3:0 -", "1:2:0 -,4:1:0")));
+  if (linei)
+    json_array_set(server, linei, S_(replace(text(line), "1:3:0 -", "1:2:0 -,4:1:0")));
   J start = field(get(get(body, "legs"), "interrupt"), "server");
   json_array_set(start, 0, S_(replace(strAt(start, 0), "4:8:0", "4:7:0")));
   set(broken, "runs", copies(2, S_(hash(dump(body, JSON_SORT_KEYS)))));
@@ -216,7 +217,60 @@ static void check_world(void) {
   rejects(complete_trace("t1", ""));
   rejects(complete_trace("t2", "t 1 2 3 4 5 1+ 1- 1 2\n"));
 }
+static void check_routes(void) {
+  J spec = data("routes/mango.json"), plan = route_plan(spec, false);
+  expect(len(get(plan, "cases")) == 12 && same(plan, route_plan(spec, true)));
+  J probe = words("west east down up north south");
+  J trace = L(S_("ROUTE start 777777 -56 25 159 118"), S_("ROUTE clock 4 4"), S_("ROUTE clock 20 21"),
+              S_("ROUTE clock 260 261"));
+  STRS(to, "chest", "macerator")
+  EACH(face, probe) add(trace, S_(fmt("ROUTE row %s %s 1 1 0 0 0 126", to, text(face))));
+  add(trace, S_("ROUTE done"));
+  J ref = route_trace(plan, trace, "pinned"), sample = json_deep_copy(ref);
+  expect(eq(s(route_report(plan, sample, ref), "verdict"), pass));
+  expect(eq(s(route_report(plan, sample, NULL), "verdict"), open_state));
+  J rows = field(sample, "cases"), first = field(at(rows, 0), "observation"),
+    last = field(at(rows, 11), "observation");
+  set(last, "stored", N(0));
+  set(last, "ground", N(1));
+  set(last, "first", N(0));
+  expect(eq(s(route_report(plan, sample, ref), "verdict"), fail));
+  set(sample, "inputs", S_("another-build"));
+  expect(eq(s(route_report(plan, sample, ref), "verdict"), open_state));
+  set(sample, "inputs", S_("pinned"));
+  json_array_remove(rows, 11);
+  expect(eq(s(route_report(plan, sample, ref), "verdict"), open_state));
+  set(first, "ground", N(1));
+  expect(eq(s(route_report(plan, sample, ref), "verdict"), fail));
+  set(first, "stored", N(0));
+  set(first, "first", N(0));
+  expect(verdict(route_check(spec, "deliver", first, first, true)) == 1);
+  expect(!verdict(route_check(spec, "reject", first, NULL, false)));
+  set(first, "sent", N(0));
+  expect(verdict(route_check(spec, "deliver", first, first, true)) == 2);
+  set(first, "sent", N(1));
+  set(first, "ready", B(0));
+  expect(verdict(route_check(spec, "reject", first, NULL, false)) == 2);
+  set(first, "ready", B(1));
+  set(spec, "guest", B(1));
+  set(first, "server_revision", N(5));
+  set(first, "guest_revision", N(4));
+  set(first, "guest_stored", N(0));
+  expect(verdict(route_check(spec, "reject", first, NULL, false)) == 2);
+  set(first, "guest_revision", N(5));
+  set(first, "guest_stored", N(1));
+  expect(verdict(route_check(spec, "reject", first, NULL, false)) == 1);
+  add(rows, at(rows, 0));
+  rejects(route_index(plan, sample));
+  json_array_set(trace, 3, S_("ROUTE clock 260 21"));
+  rejects(route_trace(plan, trace, "pinned"));
+  set(at(get(spec, "sinks"), 0), "mod", S_("buildcraft-transport"));
+  expect(len(get(route_plan(spec, false), "cases")) == 6);
+  set(at(get(spec, "sinks"), 1), "accepts", L(S_("15:1")));
+  rejects(route_plan(spec, false));
+}
 static void run_checks(void) {
+  check_routes();
   check_catalog();
   check_archive();
   check_evidence();

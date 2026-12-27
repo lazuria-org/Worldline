@@ -9,6 +9,7 @@
 #include "world.h"
 #include "contracts.h"
 #include "graph.h"
+#include "routes.h"
 #include "live.h"
 #include "mods.h"
 #include "wire.h"
@@ -18,32 +19,34 @@
 // clang-format on
 static const struct {
   T cmd, usage;
-} commands[] = {{"doctor", "--live"},
-                {"skills", "[NAME]"},
-                {"archive", ""},
-                {"inventory", "--mods A B"},
-                {"coverage", "--full FILE"},
-                {"session", "--live"},
-                {"catalog", ""},
-                {"persistence", ""},
-                {"simulate", "--out FILE --full FILE"},
-                {"propose", "FILE"},
-                {"discover", "FOLDER --contracts FILE"},
-                {"assess", "PROFILE OBSERVATIONS --machine ID"},
-                {"mods", "--live --calibrate --jobs N --pair A B --pin FILE"},
-                {"plan", "--all --sample N --seed N --mods A B --script INDEX"},
-                {"echo", "--all --sample N --seed N --jobs N --live --plant --candidate FILE --out FILE"},
-                {"check", "--live --jobs N"},
-                {"gate", "--live --jobs N --release"},
-                {"compose", "--auto [CAPSULE ...] --graph NAME_OR_PATH --moments --plan --suggest --template "
-                            "--scripts FOLDER --observations FILE --all --case INDEX --plant "
-                            "order|stale|loss --calibrate --live --jobs N --out FILE"},
-                {"situations", "world COUNT SEED FOLDER"},
-                {"unpack", "CASES FOLDER"},
-                {"cycle", ""},
-                {"eval", "CONTROL.c CANDIDATE.c"},
-                {"grade", "CONTROL.json CANDIDATE.json"},
-                {NULL, NULL}};
+} commands[] = {
+    {"doctor", "--live"},
+    {"skills", "[NAME]"},
+    {"archive", ""},
+    {"inventory", "--mods A B"},
+    {"coverage", "--full FILE"},
+    {"session", "--live"},
+    {"catalog", ""},
+    {"persistence", ""},
+    {"simulate", "--out FILE --full FILE"},
+    {"propose", "FILE"},
+    {"discover", "FOLDER --contracts FILE"},
+    {"assess", "PROFILE OBSERVATIONS --machine ID"},
+    {"routes", "MANIFEST|mango --live --all --template --observations FILE --reference FILE --out FILE"},
+    {"mods", "--live --calibrate --jobs N --pair A B --pin FILE"},
+    {"plan", "--all --sample N --seed N --mods A B --script INDEX"},
+    {"echo", "--all --sample N --seed N --jobs N --live --plant --candidate FILE --out FILE"},
+    {"check", "--live --jobs N"},
+    {"gate", "--live --jobs N --release"},
+    {"compose", "--auto [CAPSULE ...] --graph NAME_OR_PATH --moments --plan --suggest --template "
+                "--scripts FOLDER --observations FILE --all --case INDEX --plant "
+                "order|stale|loss --calibrate --live --jobs N --out FILE"},
+    {"situations", "world COUNT SEED FOLDER"},
+    {"unpack", "CASES FOLDER"},
+    {"cycle", ""},
+    {"eval", "CONTROL.c CANDIDATE.c"},
+    {"grade", "CONTROL.json CANDIDATE.json"},
+    {NULL, NULL}};
 
 static void one(T names) {
   int found = 0;
@@ -84,7 +87,7 @@ static void parse_options(int argc, char **argv) {
     set(flags, k, values);
   }
   int n = eq(command, "skills")                             ? (len(args) > 0)
-          : has(words("propose discover"), command)         ? 1
+          : has(words("propose discover routes"), command)  ? 1
           : has(words("eval grade assess unpack"), command) ? 2
                                                             : 0;
   need(len(args) == n, fmt("usage: ./wl %s %s", command, usage));
@@ -95,6 +98,8 @@ static void parse_options(int argc, char **argv) {
     one("plant calibrate");
     need(!flag("scripts") || (flag("moments") && flag("plan")), "--scripts requires --moments --plan");
   }
+  if (eq(command, "routes"))
+    one("template observations live");
   if (eq(command, "echo"))
     one("live plant candidate");
   need(count("jobs", 4) >= 1 && count("jobs", 4) <= 8, "choose 1 to 8 parallel JVMs");
@@ -110,6 +115,8 @@ static J dispatch(void) {
     return evaluation(eq(command, "grade"));
   if (eq(command, "check") || eq(command, "gate"))
     return pilot();
+  if (eq(command, "routes"))
+    return routes_command();
   if (eq(command, "mods"))
     return mods_command();
   if (eq(command, "archive"))
@@ -194,7 +201,7 @@ int main(int argc, char **argv) {
   parse_options(argc, argv);
   J output = dispatch();
   if (output) {
-    if (flag("out") && eq(command, "compose"))
+    if (flag("out") && (eq(command, "compose") || (eq(command, "routes") && !flag("live"))))
       publish(opt("out", NULL), output);
     puts(dump(output, JSON_INDENT(2)));
   }
