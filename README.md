@@ -8,6 +8,9 @@ Start with the [architecture](DESIGN.md), the [command guide](docs/toolchain.md)
 or [replaying recorded questions](docs/replay.md). The target for new work is the
 original game with Lazuli Loader, with optional optimizations and mod packs.
 
+Use the [Atlas](docs/atlas.md) to find prior experiments, evidence and open
+questions. The guide also lists which workflows still use Worldline 2.
+
 ## Start locally
 
 Linux x64 or WSL, Bash, Clang, GCC, Git, libjansson-dev, JDK 21, an executable /dev/shm and the
@@ -16,6 +19,7 @@ Set CAPSULE_C if the checkout is elsewhere. The [native command guide](docs/tool
 covers building with a local Jansson prefix, shared JVM workers and differential checks.
 
     ./wl doctor
+    ./wl atlas status
     ./wl check
     ./wl gate
 

@@ -269,7 +269,37 @@ static void check_routes(void) {
   set(at(get(spec, "sinks"), 1), "accepts", L(S_("15:1")));
   rejects(route_plan(spec, false));
 }
+static void check_atlas(void) {
+  J cases = lines(path(here, "atlas/answers.tsv"));
+  expect(len(cases) == 28);
+  EACH(test, cases) {
+    J row = split(text(test), "\t"), cmd = L(S_(env("WL_EXEC")), S_("atlas"));
+    expect(len(row) == 2);
+    EACH(arg, words(strAt(row, 1))) add(cmd, arg);
+    T out = scratch("atlas");
+    expect(!run(cmd, NULL, NULL, out, NULL));
+    need(eq(filehash(out), strAt(row, 0)), fmt("Atlas output changed: %s", strAt(row, 1)));
+  }
+  T exe = env("WL_EXEC");
+  STRS(bad, "show atlas.unknown.a", "changed --since -3", "context chest --budget=0",
+       "context chest --depth=4", "context chest --unsupported", "123 5 bad.html") {
+    J cmd = L(S_(exe), S_("atlas"));
+    EACH(arg, words(bad)) add(cmd, arg);
+    expect(run(cmd, NULL, NULL, "/dev/null", "/dev/null") == 2);
+  }
+  T f = path(tmp, "sensitivity.tsv");
+  T header = "game\tdomain\tmutant\tcase\tstatus\tline\ttick\tobservation\n";
+  overwrite(f, fmt("%sb1.7.3\tsimulation\tm\tc\tdetected\t1\t2\tvalue\n", header));
+  expect(eq(capture(L(S_(exe), S_("atlas"), S_("sensitivity"), S_(tmp))), readfile(f)));
+  overwrite(f, fmt("%sb1.7.3\tsimulation\tm\tc\tinvalid\t1\t2\tvalue\n", header));
+  rejects(atlas_sensitivity(tmp, false));
+  T page = scratch("invalid.html");
+  rejects(atlas_page(page, 1, 1, true, (str){"", 0}));
+  expect(!exists(page));
+  fprintf(stderr, "+ Atlas 28 offline responses and malformed input controls\n");
+}
 static void run_checks(void) {
+  check_atlas();
   check_routes();
   check_catalog();
   check_archive();

@@ -7,6 +7,9 @@
 #include "handoffs.h"
 #include "composition.h"
 #include "world.h"
+#include "atlas.h"
+#include "atlas_live.h"
+#include "atlas_query.h"
 #include "contracts.h"
 #include "graph.h"
 #include "routes.h"
@@ -171,7 +174,7 @@ int main(int argc, char **argv) {
     puts("Worldline b1.7.3 development and evidence. See docs/toolchain.md.");
     for (int j = 0; commands[j].cmd; j++)
       printf("  ./wl %s %s\n", commands[j].cmd, commands[j].usage);
-    puts("  ./wl baseline client|server --live NEW_FOLDER [JOBS [CASE]]\n  ./wl chambers CAPSULE NEW_FOLDER "
+    puts("  ./wl atlas --help\n  ./wl baseline client|server --live NEW_FOLDER [JOBS [CASE]]\n  ./wl chambers CAPSULE NEW_FOLDER "
          "JOBS SECONDS\n  ./wl sdk | playtest | profile | diff | verify | ask | replay | lab | queue | "
          "raw-echo");
     return 0;
@@ -190,6 +193,11 @@ int main(int argc, char **argv) {
   cap = env("CAPSULE_C");
   tmp = env("WL_TMP");
   command = argv[1];
+  if (eq(command, "atlas")) {
+    int rc = atlas_command(argc, argv);
+    need(!fflush(stdout) && !ferror(stdout), "output failed");
+    return rc;
+  }
   chest = data("chest.json");
   axes = field(chest, "axes");
   profiles = data("profiles.json");

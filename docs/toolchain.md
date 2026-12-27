@@ -15,6 +15,12 @@ JDK. Live wire preparation uses unzip to hash classpath content independently
 of generated ZIP timestamps. The official game runs with its original runtime
 inputs in a fresh process.
 
+## Find an earlier proof
+
+Use [Atlas](atlas.md) for knowledge queries, coverage units, historical evidence
+and the Worldline 2 dependency matrix. Start with `./wl atlas context chest`.
+Use `./wl archive` to check reviewed traces and `./wl baseline` to run the loader.
+
 ## Check the native infrastructure
 
 Run the [target suite](../capsules/wl/oracle/targets/run.sh) from the root, with a fresh
