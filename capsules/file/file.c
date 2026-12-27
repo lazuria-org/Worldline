@@ -1,9 +1,17 @@
 #define _GNU_SOURCE
 #include "capsule.h"
+#ifdef _WIN32
+#include "platform.h"
+file file_map(const char *path) { return map_windows(path); }
+void file_unmap(file f) { unmap_windows(f); }
+#else
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#ifndef MAP_POPULATE
+#define MAP_POPULATE 0
+#endif
 
 file file_map(const char *path) {
   struct stat st;
@@ -18,3 +26,4 @@ file file_map(const char *path) {
 }
 
 void file_unmap(file f) { munmap((void *)f.text.p, f.text.n); }
+#endif

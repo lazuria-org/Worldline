@@ -81,7 +81,13 @@ static int compare(str script, str expected, str a, str b) {
   return first.n ? 1 : 0;
 }
 
+#ifdef _WIN32
+#include "../base/platform.h"
+#endif
 int main(int argc, char **argv) {
+#ifdef _WIN32
+  binary_output();
+#endif
   if (argc != 5) die("expected moments, reference and two observations");
   file inputs[4];
   for (int i = 0; i < 4; i++) {

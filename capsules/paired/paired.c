@@ -3,12 +3,16 @@
 #include "../sha256/capsule.h"
 #include "../whole/capsule.h"
 #include <stdio.h>
+typedef struct { sha256_hex digest; long long us, kib; } sample;
+#ifdef _WIN32
+#include "platform.h"
+#else
 #include <sys/resource.h>
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
 
-typedef struct { sha256_hex digest; long us, kib; } sample;
+
 
 static long now(void) {
   struct timespec t;
@@ -28,8 +32,14 @@ static sample measure(const char *driver, const char *side, const char *script, 
   int status;
   struct rusage usage;
   if (wait4(child, &status, 0, &usage) != child || status) die("driver failed for %s", out);
-  return (sample){.us = now() - start, .kib = usage.ru_maxrss};
+#ifdef __APPLE__
+#define RSS_KIB(bytes) ((bytes) / 1024)
+#else
+#define RSS_KIB(value) (value)
+#endif
+  return (sample){.us = now() - start, .kib = RSS_KIB(usage.ru_maxrss)};
 }
+#endif
 
 static const char *whole_client(str t, str *script) {
   if (!str_starts(t, S("client-trace ")) || t.n < 15 || t.p[13] < '1' || t.p[13] > '5' || t.p[14] != '\n')
@@ -49,7 +59,13 @@ static sha256_hex checked(const char *out, bool client, sha256_hex input) {
   return hash;
 }
 
+#ifdef _WIN32
+#include "../base/platform.h"
+#endif
 int main(int argc, char **argv) {
+#ifdef _WIN32
+  binary_output();
+#endif
   if (argc != 4) die("expected domain, driver and script");
   const bool client = !strcmp(argv[1], "client");
   if (!client && strcmp(argv[1], "server")) die("expected client or server");
@@ -66,8 +82,8 @@ int main(int argc, char **argv) {
   for (int i = 0; i < 2; i++)
     if (strcmp(run[i].digest.hex, run[3 - i].digest.hex)) die("unstable %s trace", order[i]);
   const int differs = strcmp(run[0].digest.hex, run[1].digest.hex) != 0;
-  printf("{\"script\":\"%s\",\"original\":\"%s\",\"loader\":\"%s\",\"abba_us\":[%ld,%ld,%ld,%ld],"
-         "\"abba_kib\":[%ld,%ld,%ld,%ld],\"verdict\":\"%s\"}\n",
+  printf("{\"script\":\"%s\",\"original\":\"%s\",\"loader\":\"%s\",\"abba_us\":[%lld,%lld,%lld,%lld],"
+         "\"abba_kib\":[%lld,%lld,%lld,%lld],\"verdict\":\"%s\"}\n",
          input.hex, run[0].digest.hex, run[1].digest.hex, run[0].us, run[1].us, run[2].us, run[3].us,
          run[0].kib, run[1].kib, run[2].kib, run[3].kib, differs ? "fail" : "pass");
   if (fflush(stdout) || ferror(stdout)) die("cannot write comparison");

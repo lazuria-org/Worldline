@@ -94,7 +94,13 @@ static int check(row *rows, size_t n, const char *id, str a, str b) {
   return differences ? 1 : 0;
 }
 
+#ifdef _WIN32
+#include "../base/platform.h"
+#endif
 int main(int argc, char **argv) {
+#ifdef _WIN32
+  binary_output();
+#endif
   const bool reverse = argc == 3 && !strcmp(argv[1], "reverse");
   const bool judge = argc == 6 && !strcmp(argv[1], "check");
   if (!judge && !reverse && !(argc == 3 && !strcmp(argv[1], "forward"))) die("invalid replay arguments");

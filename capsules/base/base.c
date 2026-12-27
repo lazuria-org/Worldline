@@ -3,7 +3,11 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+#ifdef _WIN32
+#include "platform.h"
+#else
 #include <sys/mman.h>
+#endif
 
 /* Under AddressSanitizer an arena is out of bounds except for what was taken from it, with a gap between pieces. */
 #ifdef __has_feature
@@ -20,6 +24,9 @@
 
 static void *lend(arena *a, size_t at, size_t n) {
   if (at > a->size || n > a->size - at) die("out of arena: %zu of %zu bytes used, %zu more asked", a->used, a->size, n);
+#ifdef _WIN32
+  commit_pages(a, at, n);
+#endif
   const size_t left = a->size - at - n;
   a->used = at + n;
   ASAN_UNPOISON_MEMORY_REGION(a->base + at, n);
@@ -36,8 +43,12 @@ _Noreturn void die(const char *fmt, ...) {
 }
 
 arena arena_new(size_t reserve) {
+#ifdef _WIN32
+  void *m = reserve_pages(reserve);
+#else
   void *m = mmap(NULL, reserve, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
   if (m == MAP_FAILED) die("cannot reserve %zu bytes", reserve);
+#endif
   return (arena){m, 0, reserve};
 }
 

@@ -37,12 +37,20 @@ static int is_script(const struct dirent *e) {
   return dot && !strcmp(dot, ".script");
 }
 
+#ifdef _WIN32
+#include "platform.h"
+#endif
 static int verify(const char *evidence, const char *traces) {
   static const char *const MARK[] = {"?", "+", "x"};
   struct dirent **e;
   pthread_t t[THREADS];
   int said[3] = {0};
-  const int n = scandir(evidence, &e, is_script, alphasort);
+#ifdef _WIN32
+#define LIST_SCRIPTS(folder, list) script_entries(folder, list)
+#else
+#define LIST_SCRIPTS(folder, list) scandir(folder, list, is_script, alphasort)
+#endif
+  const int n = LIST_SCRIPTS(evidence, &e);
   if (n <= 0) die("no .script in %s", evidence);
   arena memory = arena_new((size_t)n * sizeof(job));
   run r = {.evidence = evidence, .traces = traces, .jobs = arena_take(&memory, (size_t)n * sizeof(job)), .count = n};
@@ -69,7 +77,13 @@ static int compare(const char *expected, const char *actual) {
   return same ? 0 : 3;
 }
 
+#ifdef _WIN32
+#include "../base/platform.h"
+#endif
 int main(int argc, char **argv) {
+#ifdef _WIN32
+  binary_output();
+#endif
   int code = 2;
   if (argc == 4 && !strcmp(argv[1], "diff")) code = compare(argv[2], argv[3]);
   else if (argc == 4 && !strcmp(argv[1], "verify")) code = verify(argv[2], argv[3]);

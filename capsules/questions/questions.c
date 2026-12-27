@@ -153,10 +153,15 @@ static void generate(FILE *out, draw *d, palette p) {
   fprintf(out, "t%d", ((int[]){1,3,12,40})[below(d, 4)]);
 }
 
-static long integer(const char *s) {
+static int64_t integer(const char *s) {
   char *end;
   errno = 0;
-  long n = strtol(s, &end, 10);
+#ifdef _WIN32
+#define READ_NUMBER strtoll
+#else
+#define READ_NUMBER strtol
+#endif
+  int64_t n = READ_NUMBER(s, &end, 10);
   if (errno || end == s || *end || (unsigned char)*s <= ' ') die("invalid integer");
   return n;
 }
@@ -165,7 +170,7 @@ static FILE *create(const char *directory, bool kept, size_t index) {
   char path[4096];
   int n = snprintf(path, sizeof path, kept ? "%s/kept%03zu" : "%s/%05zu", directory, index);
   if (n < 0 || (size_t)n >= sizeof path) die("output path too long");
-  FILE *out = fopen(path, "wx");
+  FILE *out = fopen(path, "wbx");
   if (!out) die("cannot create %s", path);
   return out;
 }
@@ -203,7 +208,7 @@ static void unpack(const char *path, const char *out) {
   }
 }
 
-static void sample(draw *d, long n, long count) {
+static void sample(draw *d, int64_t n, int64_t count) {
   int pool[54];
   if (n < 0 || n > 54 || count < 0 || count > n) die("invalid sample");
   for (int i = 0; i < n; i++) pool[i] = i;
@@ -222,7 +227,13 @@ static void sample(draw *d, long n, long count) {
   if (fflush(stdout) || ferror(stdout)) die("could not write indices");
 }
 
+#ifdef _WIN32
+#include "../base/platform.h"
+#endif
 int main(int argc, char **argv) {
+#ifdef _WIN32
+  binary_output();
+#endif
   draw d;
   if (argc == 4 && !strcmp(argv[1], "unpack")) unpack(argv[2], argv[3]);
   else if (argc == 5 && !strcmp(argv[1], "sample")) {
@@ -230,10 +241,10 @@ int main(int argc, char **argv) {
     sample(&d, integer(argv[2]), integer(argv[3]));
   } else if (argc == 6 && !strcmp(argv[1], "situations")) {
     palette p = read_palette(argv[2]);
-    long count = integer(argv[3]), start = integer(argv[4]), first = 0;
+    int64_t count = integer(argv[3]), start = integer(argv[4]), first = 0;
     if (count < 0 || count > INT_MAX) die("invalid count");
-    if (count && (__builtin_mul_overflow(start, 1000003L, &first) || first > LONG_MAX - (count - 1))) die("seed overflow");
-    for (long i = 0; i < count; i++) {
+    if (count && (__builtin_mul_overflow(start, 1000003L, &first) || first > INT64_MAX - (count - 1))) die("seed overflow");
+    for (int64_t i = 0; i < count; i++) {
       FILE *out = create(argv[5], false, (size_t)i);
       seed(&d, first + i);
       generate(out, &d, p);
