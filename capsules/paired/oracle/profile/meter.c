@@ -87,25 +87,20 @@ static void add(char *s) {
   }
   samples.lost++;
 }
-static void capture(jvmtiEnv *j, JNIEnv *e, jmethodID id) {
+static bool capture(jvmtiEnv *j, JNIEnv *e, jmethodID id, char *text, size_t capacity) {
   jclass type = NULL;
-  char *owner = NULL, *name = NULL, *desc = NULL, text[sizeof samples.table[0].name];
+  char *owner = NULL, *name = NULL, *desc = NULL;
+  int n = 0;
   if (!(*j)->GetMethodDeclaringClass(j, id, &type) &&
       !(*j)->GetClassSignature(j, type, &owner, NULL) &&
       !(*j)->GetMethodName(j, id, &name, &desc, NULL)) {
-    int n = snprintf(text, sizeof text, "%s.%s%s", owner, name, desc);
-    pthread_mutex_lock(&lock);
-    if (n > 0 && (size_t)n < sizeof text) add(text); else samples.lost++;
-    pthread_mutex_unlock(&lock);
-  } else {
-    pthread_mutex_lock(&lock);
-    samples.lost++;
-    pthread_mutex_unlock(&lock);
+    n = snprintf(text, capacity, "%s.%s%s", owner, name, desc);
   }
   if (type) (*e)->DeleteLocalRef(e, type);
   if (owner) (*j)->Deallocate(j, (unsigned char *)owner);
   if (name) (*j)->Deallocate(j, (unsigned char *)name);
   if (desc) (*j)->Deallocate(j, (unsigned char *)desc);
+  return n > 0 && (size_t)n < capacity;
 }
 static void JNICALL sampler(jvmtiEnv *j, JNIEnv *e, void *arg) {
   const struct timespec pause = {0, (long)vm.period};
@@ -124,10 +119,14 @@ static void JNICALL sampler(jvmtiEnv *j, JNIEnv *e, void *arg) {
       for (jint i = 0; i < n && !atomic_load(&vm.stop); ++i) {
         if (info[i].state & JVMTI_THREAD_STATE_BLOCKED_ON_MONITOR_ENTER) samples.blocked++;
         if (!(info[i].state & JVMTI_THREAD_STATE_RUNNABLE) || !info[i].frame_count) continue;
-        samples.runnable++;
+        /* Resolve outside the lock. VMDeath must see the count and its outcome together. */
+        char text[sizeof samples.table[0].name];
         pthread_mutex_unlock(&lock);
-        capture(j, e, info[i].frame_buffer[0].method);
+        bool named = capture(j, e, info[i].frame_buffer[0].method, text, sizeof text);
         pthread_mutex_lock(&lock);
+        if (atomic_load(&vm.stop)) break;
+        samples.runnable++;
+        if (named) add(text); else samples.lost++;
       }
     }
     pthread_mutex_unlock(&lock);
