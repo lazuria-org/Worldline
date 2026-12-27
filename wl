@@ -5,6 +5,9 @@ here=$(cd "$(dirname "$0")" && pwd)
 export CAPSULE_C="${CAPSULE_C:-$here/../capsule-c}"
 # Keep the native edit loop independent of the JVM.
 case "${1:-}" in
+  sdk)
+    shift
+    exec bash "$here/capsules/suite/oracle/export.sh" "$@" ;;
   profile)
     shift
     t=$(mktemp -d /dev/shm/wl-profile-XXXXXX) || exit 2
@@ -21,6 +24,11 @@ case "${1:-}" in
 esac
 case "${1:-}" in
   check|gate)
+    case " $* " in
+      *" --live "*) ;;
+      *) unset WORLDLINE2 WORLDLINE2_EVIDENCE GAME_JDK WORLDLINE_SDK CLASSPATH ;;
+    esac
+    sh "$here/wl" sdk --self || exit 2
     "$here/capsules/replay/oracle/run.sh" || exit 2
     sh "$here/wl" profile self || exit 2 ;;
   diff|verify|ask|replay|baseline|situations|unpack)

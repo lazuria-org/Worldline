@@ -1,0 +1,4 @@
+printf	prints projection identity and scoped verdict
+stdout	carries the report
+fflush	checks delivery
+ferror	detects output failure

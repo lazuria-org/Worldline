@@ -22,6 +22,8 @@ Use the [paired baseline](baseline.md) for current same-JVM comparisons with Laz
 
 For a native sampling agent, measured driver spans, budget comparisons and
 temporal Echo Chamber searches, follow the [profiling guide](profiler.md).
+For an independent Java project, export the [consumer kit](sdk.md). The
+installed CLI checks that project's own observations outside this checkout.
 
 ## One working loop
 

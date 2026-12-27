@@ -85,6 +85,7 @@ away and written again. The contract, the judge and the answers stay. A program 
 | `sealed` | whether a trace is the frozen one of its script |
 | `diff` | the first tick and field where two traces part |
 | `wl` | commands and reports |
+| `suite` | external Java projects' [versioned projections](docs/sdk.md) and reproducibility checks |
 | `ask` | putting situations to the original game and keeping the answers |
 | `replay` | framed batches, reversed execution order and reference answer checks |
 | `latency` | repeated timing range decisions for the [profiler](docs/profiler.md) |
@@ -96,6 +97,12 @@ away and written again. The contract, the judge and the answers stay. A program 
 What a capsule depends on is read from its includes. There is no list to keep up to date.
 
 ## What keeps this repository clean
+
+Consumer code, inputs and acceptance criteria belong to the consumer. The
+[kit check](capsules/suite/oracle/self.sh) exercises a synthetic project with
+the exported tools in a clean environment. Offline checks clear live evidence
+paths. Only explicit integration experiments may require external products.
+Keep the probe API out of shipping JARs and the verifier free of consumer imports.
 
 Versions 1 and 2 grew by adding. Version 2 reached 407,000 lines of Java, and its limits on file length were met by
 cutting classes into parts. So no rule here is a number of lines. Each one answers to something measured there.

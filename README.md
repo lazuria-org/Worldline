@@ -24,6 +24,15 @@ To run checks on the staged tree at commit time, enable the repository hook.
 
     git config core.hooksPath .githooks
 
+## Verify an external Java project
+
+Export the [development kit](docs/sdk.md) into a new directory. The project
+keeps its own adapter, inputs and reviewed answers. Its product and the
+Worldline offline gate build independently of one another.
+
+    ./wl sdk --self
+    ./wl sdk /path/to/new/kit
+
 ## Use existing evidence
 
 Set WORLDLINE2 to a built checkout with the game drivers, WORLDLINE2_EVIDENCE

@@ -1,0 +1,1 @@
+if (i == a.n) return false;	The tab after a shorter identifier sorts before every valid identifier byte, but reading it would exceed the borrowed slice.
