@@ -13,6 +13,15 @@ here=$(cd "$(dirname "$0")" && pwd)
 export WL_ARCHIVE=$(realpath "${WL_ARCHIVE:?}")
 export WL_DOMAIN=$2 WL_PREP=$(dirname "$(realpath "$1")")
 jobs=${5:-1}
+if [[ -n ${WL_MOD:-} ]]; then
+  [[ -n ${WL_LOADER:-} && -n ${WL_MOD_WITNESS:-} && $WL_MOD_WITNESS != *$'\n'* ]] ||
+    { echo 'WL_MOD requires WL_LOADER and an activation line in WL_MOD_WITNESS' >&2; exit 2; }
+  WL_MOD=$(realpath -e -- "$WL_MOD")
+  export WL_MOD
+  [[ -f $WL_MOD && $WL_MOD == *.jar && ${WL_COMPARE_LOADER:-0} =~ ^[01]$ ]] || exit 2
+elif [[ -n ${WL_MOD_WITNESS:-} || ${WL_COMPARE_LOADER:-0} != 0 ]]; then
+  echo 'candidate settings require WL_MOD' >&2; exit 2
+fi
 mkdir -m 700 -- "$4"
 export WL_REPORT=$(realpath "$4")
 cp "$here"/{batch,game}.sh "$WL_PREP/"
@@ -58,6 +67,11 @@ cp -R profile-classes/. runner/
 {
   echo "jobs $jobs"
   if [[ -n ${WL_LOADER:-} ]]; then echo "loader $loader_sha ${WL_LOADER##*/}"; fi
+  if [[ -n ${WL_MOD:-} ]]; then
+    echo "candidate $mod_sha ${WL_MOD##*/}"
+    echo "activation $WL_MOD_WITNESS"
+    echo "loader_control ${WL_COMPARE_LOADER:-0}"
+  fi
   grep -m1 'model name' /proc/cpuinfo
   grep Cpus_allowed_list /proc/self/status
   "$JAVA_HOME/bin/java" -version 2>&1
@@ -68,6 +82,9 @@ identity() {
   sha256sum paired batch.sh game.sh "$pin" "$jdk/release" "$jdk/bin/java" "$JAVA_HOME/release"
   sha256sum "$JAVA_HOME/bin/java" "$JAVA_HOME/lib/server/libjvm.so"
   if [[ $WL_DOMAIN == server ]]; then sha256sum "$jdk/jre/lib/amd64/server/libjvm.so"; fi
+  if [[ -n ${WL_MOD:-} ]]; then
+    sha256sum "$WL_MOD" "view/local/mods/$mod_sha/candidate.jar" "view/loaders/mods/candidate.properties" "control/$pin"
+  fi
   find runner .worldline -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum
 }
 if [[ -f profile-request ]]; then

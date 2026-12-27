@@ -3,6 +3,22 @@
 set -euo pipefail
 mv kit 'installed kit'
 kit="$PWD/installed kit"
+cat > fixture <<'EOF'
+#!/bin/sh
+case $1 in
+chamber) awk -v v="${MUTANT:-1}" 'BEGIN { for(i=0;i<128;i++) printf "%d\t1\t%d\t0\n",i,v }' ;;
+*) awk 'BEGIN { for(i=0;i<101;i++) printf "%d\t20\t999\n",i }' ;;
+esac
+EOF
+chmod +x fixture
+"$kit/experiment" chamber ./fixture 18 >/dev/null
+"$kit/experiment" lab ./fixture 18 >/dev/null
+rc=0
+MUTANT=2 "$kit/experiment" chamber ./fixture 18 >/dev/null 2>&1 || rc=$?
+[[ $rc == 1 ]]
+rc=0
+"$kit/experiment" chamber /bin/true 18 >/dev/null 2>&1 || rc=$?
+[[ $rc == 2 ]]
 mkdir example
 cd example
 data=src/playtest/resources

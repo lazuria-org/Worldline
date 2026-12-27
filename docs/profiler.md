@@ -147,3 +147,5 @@ run replay on the same machine and toolchain. Gate and replay return 0 for
 pass, 1 for a confirmed failure and 2 for unresolved evidence. Any behavioral
 mismatch in the underlying paired launches also blocks the measurement.
 A proposal never silently edits budgets or pushes game data into Git.
+
+See [Measuring a loader mod](mods.md) for a loader-only control and development kit experiments.

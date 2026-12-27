@@ -20,6 +20,8 @@ public final class mod_RouteProbe extends BaseMod {
     private final int[] offered = new int[12];
     private long start;
     private int callbacks;
+    private long injected;
+    private long previous;
     private int warmup;
     private boolean started;
     private int x, z, pipe, machine;
@@ -120,6 +122,18 @@ public final class mod_RouteProbe extends BaseMod {
                 started = true;
             }
             int elapsed = callbacks++;
+            // A host can tick its world more than once between callbacks.
+            // Keep the original setup cadence, then measure from actual injection.
+            if (elapsed == READY) {
+                injected = previous = w.getTime();
+            } else if (elapsed > READY) {
+                long now = w.getTime();
+                if (now < previous || now - injected > WINDOW)
+                    throw new IllegalStateException("missing exact observation tick");
+                if (now == previous) return true;
+                previous = now;
+                elapsed = READY + (int)(now - injected);
+            }
             if (elapsed == 4 || elapsed == READY || elapsed == READY + WINDOW)
                 System.out.println("ROUTE clock " + elapsed + " " + (w.getTime() - start));
             for (int i = 0; i < 12; i++) observe(w, i, elapsed);

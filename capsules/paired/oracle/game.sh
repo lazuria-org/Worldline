@@ -16,7 +16,12 @@ else
   ln -s "$WL_PREP/.worldline/clientstep/classes" .worldline/clientstep/classes
   ln -s "$WL_PREP/.worldline/clientstep/classes.stamp" .worldline/clientstep/classes.stamp
 fi
-cmd=("$JAVA_HOME/bin/java" -cp "$WL_PREP/runner" "$probe" "$1" "$2" "$run/out.trace")
+arm=$1
+if [[ -n ${WL_MOD:-} && $1 == original ]]; then
+  ln -sfn "$WL_PREP/control/evidence" evidence
+  if [[ ${WL_COMPARE_LOADER:-0} == 1 ]]; then arm=loader; fi
+fi
+cmd=("$JAVA_HOME/bin/java" -cp "$WL_PREP/runner" "$probe" "$arm" "$2" "$run/out.trace")
 if [[ -n ${WL_MEASURE:-} ]]; then
   export WL_METER="$WL_MEASURE/$3"
   mkdir "$WL_METER"
@@ -39,10 +44,25 @@ if [[ -n ${WL_MEASURE:-} ]]; then
 else
   timeout -k 10 360 "${cmd[@]}" || {
     # keep what the failed run wrote: its folder goes away with this script
-    mkdir -p "$WL_REPORT/failed/${3//\//-}"
-    find "$run" -name '*.log' -exec cp --backup=numbered {} "$WL_REPORT/failed/${3//\//-}/" \;
-    echo "logs of the failed run: $WL_REPORT/failed/${3//\//-}" >&2
+    failure="$WL_REPORT/failed/$(basename "$2" .script)-${3//\//-}"
+    mkdir -p "$failure"
+    find "$run" -name '*.log' -exec cp --backup=numbered {} "$failure/" \;
+    echo "logs of the failed run: $failure" >&2
     exit 2
   }
+fi
+if [[ -n ${WL_MOD:-} && $arm == loader ]]; then
+  [[ -f out.trace.log ]] || { echo "missing game log" >&2; exit 2; }
+  if grep -Fqx -- "$WL_MOD_WITNESS" out.trace.log; then
+    [[ $1 == loader ]] || { echo 'candidate reached the control' >&2; exit 2; }
+    mkdir -p "$WL_REPORT/activation"
+    log=$(mktemp "$WL_REPORT/activation/$(basename "$2" .script)-${3//\//-}.XXXXXX")
+    grep -F -- "${WL_MOD_EVIDENCE:-$WL_MOD_WITNESS}" out.trace.log > "$log"
+    grep -Fqx -- "$WL_MOD_WITNESS" "$log"
+  elif [[ $1 == loader ]]; then
+    mkdir -p "$WL_REPORT/failed"
+    cp out.trace.log "$WL_REPORT/failed/$(basename "$2")-${3//\//-}.log"
+    echo 'candidate activation not observed' >&2; exit 2
+  fi
 fi
 mv out.trace "$out"

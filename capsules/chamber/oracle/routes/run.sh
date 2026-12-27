@@ -34,6 +34,11 @@ mkdir pack api classes boot guest
       --exclude='server.properties' -cf - -- "${inputs[@]}"
 ) | tar -xf - -C pack
 cp "$dist/lazuria-loader-b1.7.3-client-0.1.0.jar" pack/mods/
+if [[ -n ${WL_MOD:-} ]]; then
+  [[ -f $WL_MOD && $WL_MOD == /*.jar && -n ${WL_MOD_WITNESS:-} && $WL_MOD_WITNESS != *$'\n'* ]] || exit 2
+  [[ ! -e pack/mods/worldline-candidate.jar ]] || exit 2
+  cp "$WL_MOD" pack/mods/worldline-candidate.jar
+fi
 printf '[host]\nmotd = "Mango"\nbroadcast = false\nunload_chunks = false\n' >pack/lazuria.toml
 printf 'server-ip=127.0.0.1\nserver-port=28973\nlevel-name=world\nlevel-seed=777777\nview-distance=4\nspawn-animals=false\nspawn-monsters=false\n' >pack/server.properties
 unzip -oq "$base/lazuli-jarmods.jar" 'BaseMod.class' 'ModLoader.class' 'buildcraft/api/*.class' \
@@ -68,7 +73,7 @@ trial() (
   mkdir "$home"
   cp -R pack "$g"
   cd "$g"
-  cmd=(timeout -k 8 180 "$game" -Xmx1600m -XX:ActiveProcessorCount=4 -Djava.awt.headless=true
+  cmd=(timeout -k 8 360 "$game" -Xmx1600m -XX:ActiveProcessorCount=4 -Djava.awt.headless=true
        -Dfabric.gameVersion=b1.7.3 -Duser.home="$home")
   if [[ $id == solo* ]]; then
     "${cmd[@]}" -Droute.solo=true -cp "$cp:$work/boot:$original" RouteBoot "$g" "$work/client.jar" >"$log" 2>&1
@@ -84,6 +89,9 @@ trial() (
       sleep .25
     done
     wait "$pid"
+  fi
+  if [[ -n ${WL_MOD:-} ]]; then
+    grep -Fxq -- "$WL_MOD_WITNESS" "$log"
   fi
   grep -Fxq 'Mod Loaded: mod_BuildCraftTransport 2.1.1' "$log"
   grep -Fxq 'Mod Loaded: mod_IC2 v1.00' "$log"

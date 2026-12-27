@@ -44,3 +44,37 @@ if [[ $WL_DOMAIN == server ]]; then
   ! grep -rlaF lazuli.loader.core.Hooks .worldline/lockstep/classes --include='*.class' >&2 || exit 2
   grep -rqaF "$HOOKS" .worldline/lockstep/classes --include='*.class' || { echo 'the driver names no hook class' >&2; exit 2; }
 fi
+
+# A separate receipt for the loader-only arm. The original evidence is read-only.
+if [[ -n ${WL_MOD:-} ]]; then
+  mkdir control
+  cp -a "$view/evidence" control/
+  if [[ -n ${WL_MOD_HAZARDS:-} ]]; then
+    n=$(grep -c '^hazard\.[0-9]*=' "$view/$pin" || true)
+    while IFS=$'\t' read -r hazard reason; do
+      [[ -n $hazard && $hazard != \#* ]] || continue
+      [[ -n $reason && $hazard == *'#'* && $hazard != *'='* ]] || exit 2
+      n=$((n + 1))
+      printf 'hazard.%d=%s\nhazard.%d.reason=%s\n' "$n" "$hazard" "$n" "$reason" >> "$view/$pin"
+    done < "$WL_MOD_HAZARDS"
+    sha256sum "$WL_MOD_HAZARDS" >> "$WL_REPORT/hazards"
+  fi
+  mod_sha=$(sha256sum <"$WL_MOD" | cut -c1-64)
+  mkdir -m 700 "$view/local/mods/$mod_sha"
+  cp "$WL_MOD" "$view/local/mods/$mod_sha/candidate.jar"
+  echo "$mod_sha  $view/local/mods/$mod_sha/candidate.jar" | sha256sum --status -c -
+  [[ ! -e $view/loaders/mods/candidate.properties && ! -L $view/loaders/mods/candidate.properties ]]
+  cat > "$view/loaders/mods/candidate.properties" <<EOF
+id=candidate
+era=b1.7.3
+loader=ornithe
+side=$WL_DOMAIN
+expected.bytes=$(stat -c %s "$view/local/mods/$mod_sha/candidate.jar")
+expected.sha256=$mod_sha
+source.url=build:private paired candidate
+license=private
+redistributable=false
+EOF
+  ! grep -q '^mod\.2=' "$view/$pin" || exit 2
+  printf '\nmod.2=candidate@%s\n' "$mod_sha" >> "$view/$pin"
+fi
