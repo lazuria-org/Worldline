@@ -22,8 +22,10 @@ Use the [paired baseline](baseline.md) for current same-JVM comparisons with Laz
 
 For a native sampling agent, measured driver spans, budget comparisons and
 temporal Echo Chamber searches, follow the [profiling guide](profiler.md).
-For an independent Java project, export the [consumer kit](sdk.md). The
-installed CLI checks that project's own observations outside this checkout.
+For a Java project, export the [consumer kit](sdk.md). Run `playtest test`
+from the consumer's root for specs and reports. The kit's `wl check` checks
+a pair of native observations. The repository launcher `./wl check` checks
+Worldline itself. Keep the two entry points distinct.
 
 ## One working loop
 

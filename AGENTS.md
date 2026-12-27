@@ -5,6 +5,21 @@ Read [DESIGN.md](DESIGN.md), the [guide](docs/toolchain.md) and the
 Repository files are in English. This project tests the original game with and
 without changes. Preserve Worldline 2's drivers, research and recorded evidence.
 
+## Shared documentation
+
+Use the independent `lazuria-docs` repository for the developer guides.
+Use `LAZURIA_DOCS` or default to the adjacent `../lazuria-docs` checkout.
+Read `$LAZURIA_DOCS/AGENTS.md`, `$LAZURIA_DOCS/docs/worldline/overview.md`
+and `$LAZURIA_DOCS/docs/playtest/project-layout.md` before changing public behavior. Update
+affected guides and run `java Docs.java` there. Treat `archive/` as versioned
+research. Keep local build and verification commands usable without the docs.
+If that checkout is unavailable, report the documentation gap separately.
+
+The public test interface is Playtest. Preserve `playtest.toml`,
+`src/playtest/java` and `build/playtest` conventions. Use the existing
+runner for spec discovery, configuration and reports. Keep native projections
+optional and their reviewed data under `src/playtest/resources`.
+
 ## Ownership
 
 - Put infrastructure in C capsules. Reusable harness, exploration and Lab changes

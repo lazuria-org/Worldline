@@ -1,4 +1,4 @@
-# Worldline consumer kit v1
+# Playtest and the Worldline v1 development kit
 
 A project owns its code, its test adapter, its Moments and its reviewed answers.
 Worldline owns the recording protocol, repeated execution and the verdict. The
@@ -14,11 +14,11 @@ Choose a new directory. The exporter refuses to replace an existing kit.
     ./wl sdk "$HOME/.local/share/worldline/v1"
     ./wl sdk --self
 
-The resulting directory contains the `wl` launcher, native `suite` judge,
+The resulting directory contains the `playtest` and `wl` launchers, native `suite` judge,
 `probe.jar` and a checksum manifest. Copy the directory as a unit. Development
 checks run with Bash, coreutils, a Linux x64 JDK and executable /dev/shm.
 They require no compiler for C, neighboring repositories, server or network.
-The probe API targets Java 8. Set JAVA_HOME to the JDK used to run the product.
+Set JAVA_HOME to JDK 21 for Playtest. The separate projection API targets Java 8.
 
 Both `./wl check` and `./wl gate` exercise the relocated kit with a synthetic
 consumer in a clean environment. The self-test builds a product without the
@@ -28,7 +28,32 @@ and a missing driver must all stay unresolved. Keep concrete consumer scenarios
 in their own repositories. Historical paired experiments can still select
 external artifacts and reviewed receipts explicitly.
 
-## In a consuming project
+## Run Playtest in a consuming project
+
+Set PLAYTEST_HOME to a prepared Playtest 0.3.1 distribution directory.
+The default is `$HOME/.local/share/playtest/0.3.1`. The existing Playtest
+worktree at revision `c3aa63c23` has a local build under
+`.worldline/dist/playtest`. The CLI needs its self-contained
+`worldline-test-runner-0.3.1.jar`. Keep it local. The
+[launcher](../capsules/suite/oracle/playtest.sh) checks its SHA-256 before
+running it. A differently built artifact requires separate review.
+The native tools and offline gate work without that distribution.
+
+From the mod project with the kit directory on PATH, use
+
+    playtest --version
+    playtest test
+
+The installed `wl playtest` and the checkout's `./wl playtest` forward the
+arguments and preserve the current working directory and runner exit codes.
+The root `playtest.toml` selects the runtime and product classpath. Write
+Java specs under `src/playtest/java` using `org.lazuria.playtest.PlaytestSpec`.
+The report goes to `build/playtest/report.html`. Use `[runtime]` with
+`enabled = false` for an offline API spec. A game-enabled project can require
+external artifacts, providers and downloads. The shared guide in
+`lazuria-docs/docs/playtest/getting-started.md` includes a runnable example.
+
+## Compare an optional native projection
 
 1. Compile the product as usual. Keep its runtime classpath independent of the kit.
 2. Compile a public class named `WorldlineProbe` in the default package into a
@@ -42,7 +67,12 @@ external artifacts and reviewed receipts explicitly.
     "$WORLDLINE_SDK/wl" version
     "$WORLDLINE_SDK/wl" check build/product.jar build/driver.jar
 
-The command reads two files in `worldline/`. Use literal tabs between columns
+The command reads two files in `src/playtest/resources/`. Keep source for
+the separate driver in `src/playtest/probes/` so Playtest can compile
+the ordinary specs without the native probe API. Earlier v1 consumers with
+only `worldline/` receive a migration warning. Once `src/playtest/` exists,
+both input files must come from the new location.
+Use literal tabs between columns
 and LF after every line. The first line in `moments.tsv` has three columns,
 `worldline-v1`, `b1.7.3` and the projection name. Each following row contains
 an ID and its input. In `expected.tsv`, the first line is `script ` followed by
@@ -58,7 +88,7 @@ Two fresh JVMs each run one probe instance over all rows in order, with a
 30-second timeout per process. A probe receives only the input field. Keep
 observations deterministic and reset any scenario state as needed. The kit
 records hashes of the JDK, artifacts, checks, inputs and both traces. Capture
-stdout and the exit status together. Checksums detect drift, not authorship.
+stdout and the exit status together. Checksums detect file drift.
 Run trusted code only. The working directories provide no security isolation.
 
 | Exit | Interpretation |

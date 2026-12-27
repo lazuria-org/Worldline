@@ -5,6 +5,9 @@ here=$(cd "$(dirname "$0")" && pwd)
 export CAPSULE_C="${CAPSULE_C:-$here/../capsule-c}"
 # Keep the native edit loop independent of the JVM.
 case "${1:-}" in
+  playtest)
+    shift
+    exec bash "$here/capsules/suite/oracle/playtest.sh" "$@" ;;
   sdk)
     shift
     exec bash "$here/capsules/suite/oracle/export.sh" "$@" ;;

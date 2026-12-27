@@ -26,12 +26,16 @@ To run checks on the staged tree at commit time, enable the repository hook.
 
 ## Verify an external Java project
 
-Export the [development kit](docs/sdk.md) into a new directory. The project
-keeps its own adapter, inputs and reviewed answers. Its product and the
-Worldline offline gate build independently of one another.
+Export the [development kit](docs/sdk.md) into a new directory. A consuming
+project owns its Playtest specs, inputs and reviewed answers. Its product and
+the Worldline offline gate build independently of one another.
 
     ./wl sdk --self
     ./wl sdk /path/to/new/kit
+
+With the reviewed Playtest distribution installed, run the exported
+`playtest test` from the consumer root. See the shared guides in
+`lazuria-docs/docs/playtest/` and the [local setup](docs/sdk.md).
 
 ## Use existing evidence
 

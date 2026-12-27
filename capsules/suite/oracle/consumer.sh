@@ -5,7 +5,8 @@ trap 'echo "worldline: incomplete run" >&2; exit 2' ERR
 here=$(cd "$(dirname "$0")" && pwd)
 (cd "$here"; sha256sum --status -c SHA256SUMS)
 if [[ $# == 1 && $1 == version ]]; then echo worldline-v1; exit 0; fi
-if [[ $# != 3 || $1 != check ]]; then echo 'usage: wl version | wl check PRODUCT.jar PROBE.jar' >&2; exit 2; fi
+if [[ ${1:-} == playtest ]]; then shift; exec "$here/playtest" "$@"; fi
+if [[ $# != 3 || $1 != check ]]; then echo 'usage: wl version | wl playtest ... | wl check PRODUCT.jar PROBE.jar' >&2; exit 2; fi
 if [[ ! -x ${JAVA_HOME:-}/bin/java || -z ${JAVA_HOME:-} ]]; then echo 'set JAVA_HOME to the test JDK' >&2; exit 2; fi
 jdk=$(realpath "$JAVA_HOME")
 unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS JDK_JAVA_OPTIONS CLASSPATH
@@ -13,7 +14,13 @@ work=$(mktemp -d /dev/shm/wl-observe-XXXXXX)
 trap 'rm -rf "$work"' EXIT
 cp -- "$2" "$work/product.jar"
 cp -- "$3" "$work/driver.jar"
-cp -- worldline/{moments,expected}.tsv "$here"/{probe.jar,suite,SHA256SUMS} "$work/"
+data=src/playtest/resources
+# Unmigrated v1 projects can still run. Never mix old and new answers.
+if [[ ! -e src/playtest && -d worldline ]]; then
+  echo 'Legacy v1 inputs. Move both TSV files to src/playtest/resources.' >&2
+  data=worldline
+fi
+cp -- "$data"/{moments,expected}.tsv "$here"/{probe.jar,suite,SHA256SUMS} "$work/"
 cd "$work"
 vm=$jdk/lib/server/libjvm.so
 if [[ ! -f $vm ]]; then vm=$jdk/jre/lib/amd64/server/libjvm.so; fi
