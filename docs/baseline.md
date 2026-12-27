@@ -18,6 +18,22 @@ fidelity. For timing, run one worker on a quiet machine with a fixed CPU set.
 Repeat the experiment in separate folders. Keep any changes to machine load
 with the observations.
 
+## A loader built elsewhere
+
+Set WL_LOADER to a loader's archive for the chosen side and B runs it in place of
+the pinned one. The pinned evidence stays as it is: the run makes a view of it in
+its scratch folder that names the other file, and the profile records its digest.
+
+    WL_LOADER=../LazuriaLoader/target/loader/dist/lazuria-loader-b1.7.3-client-0.1.0.jar \
+      WL_LOADER_HAZARDS=../LazuriaLoader/src/playtest/resources/original/hazards.tsv \
+      ./wl baseline client --live local/today 4
+
+WL_LOADER_HAZARDS lists the calls of that loader whose order the driver cannot see
+is fixed, one a line: the text of the refusal after "PIN: ", a tab and the reason.
+The loader's project reviews it. WL_LOADER_HOOKS names the class the server driver
+fires its hook sites through, lazuria.core.Hooks unless set. A failed run leaves
+its logs in the output directory's failed folder.
+
 ## Evidence
 
 The [client list](../capsules/paired/oracle/client.tsv) and

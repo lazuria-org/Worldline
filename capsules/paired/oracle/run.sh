@@ -41,6 +41,7 @@ else
   jdk=$GAME_JDK
 fi
 echo "$expected  $pin" | sha256sum -c - >&2
+if [[ -n ${WL_LOADER:-} ]]; then source "$here/loader.sh"; fi
 while read -r name key digest; do
   [[ -z ${6:-} || $6 == "$name" ]] || continue
   mkdir "$name"
@@ -56,13 +57,14 @@ cp -R profile-classes/. runner/
 "$JAVA_HOME/bin/java" -cp runner "$probe" prepare > "$WL_REPORT/profile"
 {
   echo "jobs $jobs"
+  if [[ -n ${WL_LOADER:-} ]]; then echo "loader $loader_sha ${WL_LOADER##*/}"; fi
   grep -m1 'model name' /proc/cpuinfo
   grep Cpus_allowed_list /proc/self/status
   "$JAVA_HOME/bin/java" -version 2>&1
   cat cases
 } >> "$WL_REPORT/profile"
 identity() {
-  (cd "$here" && sha256sum run.sh "$WL_DOMAIN.tsv" "$probe.java")
+  (cd "$here" && sha256sum run.sh loader.sh "$WL_DOMAIN.tsv" "$probe.java")
   sha256sum paired batch.sh game.sh "$pin" "$jdk/release" "$jdk/bin/java" "$JAVA_HOME/release"
   sha256sum "$JAVA_HOME/bin/java" "$JAVA_HOME/lib/server/libjvm.so"
   if [[ $WL_DOMAIN == server ]]; then sha256sum "$jdk/jre/lib/amd64/server/libjvm.so"; fi
