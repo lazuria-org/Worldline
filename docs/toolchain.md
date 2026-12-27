@@ -4,15 +4,50 @@ Use `./wl` from this checkout on Linux x64 or WSL. The launcher resolves the nei
 Capsule C checkout or `CAPSULE_C`. Changes to game evidence and game-specific decisions live
 here. The generic judges, skills and Lab have one owner in Capsule C. There is no installed
 service. Use JDK 21, Bash, Git, Clang, GCC and executable temporary storage under `/dev/shm`.
-C compares traces, handles the server queue, checks material accounting and validates
-[replays](replay.md). The [Java 21 bridge](../capsules/chamber/oracle/bridge) retains older
-tooling and proof commands. The pinned game runs in separate processes selected by GAME_JDK.
+The [native CLI](../capsules/chamber/oracle/native/main.c) plans scenarios, reads
+the archive, inspects graphs, runs the criteria, compares traces and orchestrates
+live proofs. Install libjansson-dev or set WL_JANSSON to a prefix containing its
+headers and static library. The build also checks the local prefix
+`~/.local/share/worldline/jansson-2.14/usr`. Its content-keyed binary is built
+once under a private /dev/shm directory. Offline plans and verdicts work without
+a running JVM. JAVA_HOME selects the JDK 21 tools. GAME_JDK selects the game
+JDK. Live wire preparation uses unzip to hash classpath content independently
+of generated ZIP timestamps. The official game runs with its original runtime
+inputs in a fresh process.
 
-The launcher checks JAVA_HOME, PATH and the local JDK installation. It caches tool classes in
-a private directory under /dev/shm, keyed by source and JDK, with a build lock shared between
-worktrees. Native diff, verify, ask, replay, situations and unpack bypass the Java tool compiler.
-Live ask and replay still need the game JDK. The raw SHA-256 comparator oracle uses the JDK
-provider. Review the answer identity again when the provider or version changes.
+## Reproduce the migration checks
+
+With both Worldline 2 checkouts configured, run the following from this checkout.
+
+    bash capsules/chamber/oracle/native/parity.sh
+    bash capsules/diff/oracle/performance.sh
+    ./wl check --live --jobs 4
+
+Parity reads the old CLI from commit 2dd0048 into temporary storage. It checks
+stdout and exit status against [45 commands](../capsules/chamber/oracle/native/commands.txt).
+Only four implementation digests and the project skill's absolute path are
+normalized. Error wording on stderr is diagnostic. The timing experiment checks
+all 3,345 rendered reports on each iteration against the recorded corpus. It
+warms each kernel 20 times and prints the minimum, median and maximum in ms
+over 15 iterations, for three processes per language. Process peak RSS includes
+warmup, input loading and VM overhead. The README of the [development kit](sdk.md)
+covers a separate end-to-end Playtest benchmark.
+
+## Concurrent Echo Chambers
+
+    ./wl chambers capsules/diff /dev/shm/wl-experiment-1 2 2
+
+Use a new output path outside the source capsule tree. The last two numbers
+are parallel searches (1 through 8) and exploration seconds per search. The
+Capsule C queue needs JDK 21 and libcrypto.so.3. Each lane gets a private copy
+of the graph and a different seed. Each worker reuses its JVM for independent
+questions. All lanes share a bytecode namespace and validated answers. A
+direct audit runs before each lane can succeed. Inspect the search logs and
+the proposed cases in the lane directories. Publication is a separate review.
+Keep save, reconnect, mod, client and server experiments in disposable processes.
+The frozen replay drivers and the independent audit retain their original
+compiler invocations and fingerprints. The SHA-256 oracle uses the JDK provider.
+Review the answer identity when the provider or version changes.
 
 Use `./wl situations world 200 1 FOLDER` for deterministic exploratory questions. The folder
 must have unused output names. `./wl unpack FILE FOLDER` extracts questions from historical
@@ -400,6 +435,6 @@ candidate and explain the decision with a `Judge:` trailer.
 For `./wl cycle`, the workbench supplies the candidate and twelve reserved C variants to
 the existing storage experiment in a temporary directory. It adapts the proposal step in
 memory. The upstream script still runs the queue, scores the reserved set and calls the Lab.
-If that step changes, review the Java adapter in `Evaluation.java` against the storage
+If that step changes, review the [C adapter](../capsules/chamber/oracle/native/evaluation.h) against the storage
 experiment before using a new score. Direct commands in the Capsule C checkout retain
 their own prerequisites.

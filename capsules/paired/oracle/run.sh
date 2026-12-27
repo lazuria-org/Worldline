@@ -49,7 +49,10 @@ while read -r name key digest; do
   echo "$name $key" >> cases
 done < "$here/$WL_DOMAIN.tsv"
 [[ -s cases ]] || { echo 'unknown case' >&2; exit 2; }
-"$JAVA_HOME/bin/javac" -cp runner -d runner "$here/$probe.java"
+mkdir profile-source profile-classes
+cp "$here/$probe.java" profile-source/
+"$WL_SOURCE/wl" playtest bake probe profile-source profile-classes runner
+cp -R profile-classes/. runner/
 "$JAVA_HOME/bin/java" -cp runner "$probe" prepare > "$WL_REPORT/profile"
 {
   echo "jobs $jobs"

@@ -14,9 +14,9 @@ mkdir "$kit"
 "$root/capc" build "$root/capsules/suite" "$kit/suite" >&2
 "$jdk/bin/javac" -encoding UTF-8 --release 8 -Xlint:all,-options -Werror -d "$work/api" "$src/Probe.java" "$src/Recorder.java"
 "$jdk/bin/jar" --create --file "$kit/probe.jar" --date=2020-01-01T00:00:00Z -C "$work/api" .
-install -m 755 "$src/consumer.sh" "$kit/wl"
-install -m 755 "$src/playtest.sh" "$kit/playtest"
-(cd "$kit"; sha256sum wl playtest suite probe.jar >SHA256SUMS)
+bash "$src/compile.sh" "$kit"
+cp "$kit/playtest" "$kit/wl"
+(cd "$kit"; sha256sum wl playtest suite probe.jar bytecode.jar >SHA256SUMS)
 if [[ $1 == --self ]]; then
   [[ $("$jdk/bin/jdeps" --print-module-deps "$kit/probe.jar") == java.base ]]
   cd "$work"

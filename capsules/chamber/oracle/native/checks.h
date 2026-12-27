@@ -1,0 +1,228 @@
+/* Differential controls are independent of the candidate and its reference files. */
+static void check_case(bool ok, T file, int line) {
+  if (!ok) {
+    fprintf(stderr, "failed control at %s:%d\n", file, line);
+    exit(1);
+  }
+}
+#define expect(x) check_case(!!(x), __FILE__, __LINE__)
+#define rejects(...)                                                                                         \
+  do {                                                                                                       \
+    need(!fflush(NULL), "flush");                                                                            \
+    pid_t child_ = fork();                                                                                   \
+    need(child_ >= 0, "fork");                                                                               \
+    if (!child_) {                                                                                           \
+      if (!freopen("/dev/null", "w", stderr))                                                                \
+        _exit(3);                                                                                            \
+      __VA_ARGS__;                                                                                           \
+      _exit(0);                                                                                              \
+    }                                                                                                        \
+    int status_;                                                                                             \
+    expect(waitpid(child_, &status_, 0) == child_ && WIFEXITED(status_) && WEXITSTATUS(status_) == 2);       \
+  } while (0)
+static void check_catalog(void) {
+  J p = field(profiles, "electric-furnace-example"), sample = data("furnace.observations.json");
+  J faults = O("conservation", L(S_("ground"), N(1)), "persistence", L(S_("restored"), pair(0, 0)),
+               "determinism", L(S_("runs"), pair(1, 2)), "symmetry", L(S_("original"), S_("east")),
+               "temporality", L(S_("completions"), N(2)), "boundaries", L(S_("edge"), N(1)), "concurrency",
+               L(S_("accepted"), pair(2, 1)), "synchronization", L(S_("client"), L(N(0))), "isolation",
+               L(S_("neighbor_after"), N(4)), "recovery", L(S_("recovered"), pair(0, 0)), "stability",
+               L(S_("samples"), L(N(0), N(33), N(0))), "compatibility", L(S_("ab"), N(2)));
+  J clean = assess(p, sample);
+  expect(size(clean) == 12 && !verdict(clean) && same(keys(faults), keys(catalog)));
+  KEY(k, faults) {
+    J broken = json_deep_copy(sample), pair_ = get(faults, k), row = get(broken, k), wanted = clone(clean);
+    T key = strAt(pair_, 0);
+    set(row, key, at(pair_, 1));
+    set(wanted, k, S_(fail));
+    expect(same(assess(p, broken), wanted));
+    json_object_del(row, key);
+    set(wanted, k, S_(open_state));
+    expect(same(assess(p, broken), wanted) && verdict(wanted) == 2);
+  }
+  J bad = O("conservation", L(S_("material"), S_("ore")), "persistence", L(S_("operation"), S_("reopen")),
+            "determinism", L(S_("runs"), L(N(3))), "compatibility", L(S_("invariant"), S_("other")),
+            "concurrency", L(S_("accepted"), L(N(1))), "stability", L(S_("samples"), L(N(12))), "temporality",
+            L(S_("start"), N(-1)));
+  KEY(k, bad) {
+    J r = clone(get(sample, k));
+    set(r, strAt(get(bad, k), 0), at(get(bad, k), 1));
+    expect(eq(criterion(k, p, r), open_state));
+  }
+  rejects(assign(O("capabilities", L(S_("inventry")))));
+  rejects(J wrong = clone(p); set(wrong, "delay", B(1)); assign(wrong));
+  rejects(assess(get(profiles, "chest"), sample));
+  expect(verdict(A()) == 2 && verdict(words("fail unresolved")) == 1);
+}
+static void check_archive(void) {
+  J inputs = O("a", O("s", Z, "x", Z), "b", O("s", Z), "vanilla", O("s", Z, "x", Z)), mods = words("a b");
+  expect(!len(get(pairs_available(inputs, mods), "common_inputs")));
+  set(inputs, "b+a", O("s", Z));
+  expect(same(get(pairs_available(inputs, mods), "common_inputs"), L(S_("s"))));
+  rejects(pairs_available(inputs, words("a a")));
+  T dir = make_room("machine");
+  put_text(path(dir, "block-entities.tsv"), "class\tinventory\nBox\ttrue\nMotor\tfalse\n");
+  FILE *f = create(path(dir, "blocks.tsv"));
+  fputs("mod\tid\tmeta\tkey\tblock_entity_class\n", f);
+  for (int i = 0; i < 30; i++)
+    fprintf(f, "example\t42\t%d\tmachine%d\tBox\n", i, i);
+  finish(f);
+  T contracts = scratch("contracts");
+  publish(contracts, O("example:42:0", get(profiles, "electric-furnace-example")));
+  J previous = flags, original = args;
+  args = L(S_(dir));
+  flags = O("contracts", L(S_(contracts)));
+  J records = discover();
+  expect(!result && size(records) == 30 && len(get(get(records, "example:42:0"), "criteria")) == 12);
+  for (int i = 1; i < 30; i++) {
+    J a = get(get(records, fmt("example:42:%d", i)), "criteria");
+    expect(has(a, "conservation") && has(a, "compatibility") && !has(a, "temporality"));
+  }
+  rejects(overwrite(path(dir, "block-entities.tsv"), "class\tinventory\nBox\tunknown\n"); discover());
+  args = original;
+  flags = previous;
+}
+static void check_evidence(void) {
+  J pilot = select_rows(false, 0, 0), full = select_rows(true, 0, 0), map = D(), seen = D();
+  expect(len(pilot) == 10 && len(full) == 54 && len(plans(axes, false)) == 9);
+  EACH(row, full) {
+    set(map, script_key(row), B(1));
+    if (indexof(pilot, row) >= 0) {
+      EACH(p, pairs(row)) set(seen, canonical(p), B(1));
+    }
+  }
+  expect(size(map) == 54 && size(seen) == 45);
+  expect(len(select_rows(false, 7, 0)) == 17 && same(select_rows(false, 7, 13), select_rows(false, 7, 13)) &&
+         !same(select_rows(false, 7, 1), select_rows(false, 7, 2)));
+  rejects(select_rows(false, 45, 0));
+  J d = reference(), c = item(get(d, "cases"), 0);
+  rejects(set(get(d, "identity"), "jar", S_("unknown")); verify(d, pilot));
+  rejects(set(get(d, "identity"), "mapped", S_("")); verify(d, pilot));
+  rejects(set(c, "script", S_("wrong")); verify(d, pilot));
+  rejects(json_array_remove(get(c, "traces"), 0); verify(d, pilot));
+  rejects(json_array_set(get(c, "traces"), 1, S_(hash("changed"))); verify(d, pilot));
+  rejects(set(c, "observations", A()); verify(d, pilot));
+  rejects(json_array_set(at(at(get(c, "observations"), 0), 0), 0, B(1)); verify(d, pilot));
+  rejects(set(get(d, "identity"), "mapped", S_(hash("changed"))); replay(d, pilot));
+  J w = regression();
+  expect(!result && truth(get(w, "reduced_trigger_confirmed")) &&
+         same(get(w, "reduced_trigger"), at(get(chest, "regressions"), 0)) &&
+         !same(get(w, "trace"), get(w, "reduced_trace")));
+  T output = scratch("result");
+  publish(output, w);
+  rejects(publish(output, w));
+  expect(same(load(output), w));
+  J candidate = projection(pilot);
+  evaluate(candidate, NULL);
+  expect(!result);
+  J points = field(item(get(candidate, "cases"), 1), "observations");
+  for (int i = 4; i <= 6; i++)
+    json_array_set(points, i, reverse(item(points, i)));
+  evaluate(candidate, NULL);
+  expect(result == 1);
+  rejects(json_array_remove(get(candidate, "cases"), 1); evaluate(candidate, NULL));
+  result = 0;
+}
+static void check_sessions(void) {
+  J d = data("inventory.evidence.json"), session = field(d, "session"), legs = field(session, "legs");
+  J r = wire_grade(d, false);
+  expect(!result && num(r, "ticks") == 100 && num(r, "checkpoints") == 16 && num(r, "positions") == 68);
+  rejects(json_array_remove(get(d, "runs"), 0); wire_legs(d));
+  rejects(stack_count("4:0:0", false));
+  J client = field(get(legs, "deposit"), "client");
+  rejects(json_array_remove(client, 0); set(d, "runs", copies(2, S_(hash(dump(session, JSON_SORT_KEYS)))));
+          wire_grade(d, false));
+  json_array_set(client, 2, S_(replace(strAt(client, 2), "4:8:0,-", "-,4:8:0")));
+  set(d, "runs", copies(2, S_(hash(dump(session, JSON_SORT_KEYS)))));
+  r = wire_grade(d, false);
+  expect(result == 1 && eq(s(get(r, "criteria"), "synchronization"), fail));
+  result = 0;
+  J broken = data("inventory.evidence.json"), body = field(broken, "session"),
+    server = field(get(get(body, "legs"), "deposit"), "server");
+  EACH(line, server)
+  if (linei) json_array_set(server, linei, S_(replace(text(line), "1:3:0 -", "1:2:0 -,4:1:0")));
+  J start = field(get(get(body, "legs"), "interrupt"), "server");
+  json_array_set(start, 0, S_(replace(strAt(start, 0), "4:8:0", "4:7:0")));
+  set(broken, "runs", copies(2, S_(hash(dump(body, JSON_SORT_KEYS)))));
+  J errors = get(wire_grade(broken, false), "criteria");
+  STRS(k, "conservation", "isolation", "recovery", "stability") expect(eq(s(errors, k), fail));
+  result = 0;
+  for (int i = 0; i < 63; i++) {
+    J state = copies(68, S_("-"));
+    json_array_set(state, i, S_("4:9:0"));
+    json_array_set(state, 66, S_("22:1:3"));
+    J held = step(state, i);
+    expect(eq(strAt(held, 67), "4:9:0") && eq(strAt(held, i), "-") && same(step(held, i), state));
+  }
+}
+static J contract_node(T k, T reads, T writes) {
+  return O("name", S_(k), "reads", words(reads), "writes", words(writes));
+}
+static void check_graph(void) {
+  J world_ = data("graphs/world.json"), a = build_graph(world_, false), b = build_graph(world_, true);
+  expect(size(get(a, "interactions")) == 18 && len(get(a, "external")) == 10 && len(get(a, "cases")) == 4 &&
+         len(get(b, "cases")) == 8 && !same(get(a, "key"), get(b, "key")));
+  J audit_ = audit(a, template_(a));
+  KEY(k, audit_) expect(eq(s(get(audit_, k), "verdict"), open_state));
+  J chain =
+      O("schema", N(1), "game", S_("b1.7.3"), "variant", S_("vanilla"), "capsules",
+        L(contract_node("source", "", "x"), contract_node("work", "x", "y"), contract_node("sink", "y", "")));
+  J p = build_graph(chain, false), t = template_(p), points = field(item(get(t, "cases"), 0), "observations");
+  T up = strAt(get(p, "external"), 0), down = strAt(get(p, "external"), 1);
+  KEY(k, points) {
+    STRS(side, "sent", "received") set(get(points, k), side, O("revision", N(8), "value", S_("test")));
+  }
+  J parents = get(get(points, down), "parents");
+  expect(eq(s(get(audit(p, t), down), "verdict"), open_state));
+  set(parents, up, N(8));
+  expect(eq(s(get(audit(p, t), down), "verdict"), pass));
+  set(parents, up, N(7));
+  expect(eq(s(get(audit(p, t), down), "verdict"), fail));
+  set(get(get(points, up), "received"), "value", S_("changed"));
+  expect(eq(s(get(audit(p, t), up), "verdict"), fail));
+  rejects(set(t, "plan", S_("wrong")); audit(p, t));
+  rejects(set(chain, "schema", B(1)); build_graph(chain, false));
+  J trial_ = composition(select_rows(false, 0, 0), "", true, false), control = get(trial_, "control"),
+    faults = get(trial_, "calibration");
+  expect(!result && same(get(control, "checks"), rules()) && num(control, "checkpoints") == 70 &&
+         size(faults) == 3);
+  KEY(k, faults) {
+    J w = field(get(faults, k), "reduced");
+    expect(num(w, "tick") == (eq(k, "loss") ? 59 : 60) &&
+           eq(s(w, "rule"), eq(k, "order") ? "server" : "conservation") && truth(get(w, "confirmed")));
+  }
+  J order = get(get(faults, "order"), "reduced");
+  expect(eq(s(order, "replay"), "./wl compose --case 13 --plant order") &&
+         same(get(order, "actual"), reverse(get(order, "expected"))));
+}
+static void check_world(void) {
+  J old = flags;
+  flags = D();
+  J pilot = world_batch();
+  flags = O("all", A());
+  J full = world_batch();
+  flags = old;
+  J table = lines(path(replay_dir(), "world.tsv"));
+  expect(num(full, "questions") == 1224 && len(table) == 1224 && num(pilot, "questions") == 157);
+  expect(same(get(pilot, "moments"), sub(get(full, "moments"), 0, 157)));
+  EACH(m, get(full, "moments")) expect(eq(s(m, "script"), strAt(split(strAt(table, mi), "\t"), 0)));
+  T dir = make_room("generated");
+  J gen = L(S_(binary("questions")), S_("situations"), S_(path(replay_dir(), "tank/palette")), S_("2"),
+            S_("1"), S_(dir));
+  expect(
+      !run(gen, NULL, NULL, NULL, NULL) &&
+      eq(filehash(path(dir, "00000")), "8461bc91f154b7751089a9ab8815fc4eaa27f608cd70ac26dc82a907fbd3e241"));
+  expect(run(gen, NULL, NULL, NULL, "/dev/null") == 2);
+  rejects(complete_trace("t1", ""));
+  rejects(complete_trace("t2", "t 1 2 3 4 5 1+ 1- 1 2\n"));
+}
+static void run_checks(void) {
+  check_catalog();
+  check_archive();
+  check_evidence();
+  check_sessions();
+  check_graph();
+  check_world();
+  fprintf(stderr, "+ native criteria, archive, discovery, 54 cases, wire recovery, graphs, calibration and "
+                  "1224 world Moments\n");
+}

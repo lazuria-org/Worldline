@@ -10,9 +10,10 @@ original game with Lazuli Loader, with optional optimizations and mod packs.
 
 ## Start locally
 
-Linux x64 or WSL, Bash, Clang, GCC, Git, JDK 21, an executable /dev/shm and the
+Linux x64 or WSL, Bash, Clang, GCC, Git, libjansson-dev, JDK 21, an executable /dev/shm and the
 neighboring Capsule C checkout are required for the full offline pilot.
-Set CAPSULE_C if the checkout is elsewhere.
+Set CAPSULE_C if the checkout is elsewhere. The [native command guide](docs/toolchain.md)
+covers building with a local Jansson prefix, shared JVM workers and differential checks.
 
     ./wl doctor
     ./wl check

@@ -42,12 +42,13 @@ peak memory, allocation, warmup and the cost of native transfers under fixed loa
 | Worldline C | Native commands, batching, trace comparison, validation, storage, scheduling and game-specific criteria |
 | Capsule C | Generic checks, mutation, calibration, the optimization Lab and reusable experiments |
 | JVM | The game, loader hooks, observation and proof drivers |
-| Temporary Java 21 bridge | Existing planning, CLI reporting, archive adapters, graph inspection and proof orchestration |
 
-The first three rows describe the intended ownership. The [bridge](capsules/chamber/oracle/bridge)
-preserves previously tested commands until replacements in C meet the same
-positive and negative controls. Migrate one command at a time. Compare stdout,
-exit code and unresolved behavior before removing an adapter. Bash bootstraps
+The [native CLI](capsules/chamber/oracle/native/main.c) owns planning, archive
+inspection, graphs, criteria, calibration and proof orchestration. Its differential
+test compares 45 invocations against the frozen Java CLI at 2dd0048, including
+failed and unresolved cases. Only executable identities and the checkout path
+of the local skill differ by design. The [development SDK](docs/sdk.md) keeps
+the public Playtest runner as a versioned provider. Bash bootstraps
 the tools. The server probes keep the Java 8 game process separate from Java 21 tooling.
 The [paired client](docs/baseline.md) uses Java 21 for both launches to satisfy the loader.
 
@@ -147,6 +148,6 @@ before choosing an optimization. The results cannot predict a native speedup.
 - [x] Separate loader receipts from available, comparable script inputs.
 - [ ] Rerun client controls on a common JDK and bind the results to reviewed inputs.
 - [ ] Verify the loader-only baseline, then benchmark a single independently switchable optimization.
-- [ ] Migrate bridge infrastructure under differential tests. Keep the JVM drivers.
+- [x] Migrate bridge infrastructure under differential tests. Keep the JVM drivers.
 - [ ] Retire each version 2 dependency only after corresponding verdicts match.
 - [ ] Review source provenance, historical artifacts and licensing before any public release.

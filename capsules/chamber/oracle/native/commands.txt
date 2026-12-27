@@ -1,0 +1,45 @@
+0 plan
+0 plan --all
+0 plan --sample 8 --seed 4
+0 plan --mods a b
+0 plan --script 7
+0 catalog
+0 archive
+0 inventory
+0 coverage
+0 session
+0 compose
+0 compose --all
+0 compose --calibrate
+1 compose --plant order
+0 compose --graph world --plan
+0 compose --graph world --template
+2 compose --graph world
+2 compose --graph terrain --all
+2 compose --auto day snow --suggest
+0 compose --moments --all --plan
+0 compose --suggest
+0 compose --auto --plan
+0 compose --moments --auto day snow --plan
+2 compose --moments --auto flower sand --case 0
+1 mods
+0 mods --calibrate
+0 simulate
+0 echo
+0 echo --plant
+2 assess furnace capsules/chamber/oracle/furnace.observations.json
+0 doctor --live
+0 skills
+2 plan --sample -1
+2 plan --mods a a
+0 compose --graph world --all --template
+1 compose --plant loss
+1 compose --plant stale
+2 compose --graph terrain
+0 compose --graph chest --plan
+2 compose --graph world --case 0
+0 assess electric-furnace-example capsules/chamber/oracle/furnace.observations.json
+0 compose --moments --plan
+0 compose --graph terrain --plan
+0 compose --auto --suggest
+2 compose --graph chest --template

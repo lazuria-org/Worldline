@@ -1,7 +1,9 @@
 # Optional JDK integration check. No game or W2 files needed.
 bash "$here/build.sh" "$here"
 mkdir mock
-"$GAME_JDK/bin/javac" -d mock "$here/MeterTest.java"
+mkdir mock-src
+cp "$here/MeterTest.java" mock-src/
+"$WL_SOURCE/wl" playtest bake game mock-src mock
 for jdk in "$GAME_JDK" "$JAVA_HOME"; do
   for model in observe lab; do
     dest=$(mktemp -d "$WL_TMP/mock-XXXXXX")

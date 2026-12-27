@@ -7,15 +7,15 @@ The product runs without the kit. The offline Worldline gate needs no consumer.
 
 ## Export once
 
-Use Linux x64 or WSL, the Worldline checkout, Capsule C and JDK 21 to build it.
+Use Linux x64 or WSL, the Worldline checkout, Capsule C, libjansson-dev and JDK 21 to build it.
 Choose a new directory. The exporter refuses to replace an existing kit.
 
     mkdir -p "$HOME/.local/share/worldline"
     ./wl sdk "$HOME/.local/share/worldline/v1"
     ./wl sdk --self
 
-The resulting directory contains the `playtest` and `wl` launchers, native `suite` judge,
-`probe.jar` and a checksum manifest. Copy the directory as a unit. Development
+The resulting directory contains the native `playtest` and `wl` launchers, native `suite` judge,
+`probe.jar`, the `bytecode.jar` compiler adapter and a checksum manifest. Copy the directory as a unit. Development
 checks run with Bash, coreutils, a Linux x64 JDK and executable /dev/shm.
 They require no compiler for C, neighboring repositories, server or network.
 Set JAVA_HOME to JDK 21 for Playtest. The separate projection API targets Java 8.
@@ -35,7 +35,7 @@ The default is `$HOME/.local/share/playtest/0.3.1`. The existing Playtest
 worktree at revision `c3aa63c23` has a local build under
 `.worldline/dist/playtest`. The CLI needs its self-contained
 `worldline-test-runner-0.3.1.jar`. Keep it local. The
-[launcher](../capsules/suite/oracle/playtest.sh) checks its SHA-256 before
+[launcher](../capsules/suite/oracle/playtest.c) checks its SHA-256 before
 running it. A differently built artifact requires separate review.
 The native tools and offline gate work without that distribution.
 
@@ -100,3 +100,38 @@ Run trusted code only. The working directories provide no security isolation.
 The kit compares exact projections. A passing value check alone establishes
 neither game fidelity, graphical equivalence nor performance. Live game drivers,
 distributions and search remain separate capabilities in the main CLI.
+
+## Shared compilation and batches
+
+The installed executables use C for artifact checks, scheduling, bytecode
+reuse and the two-recording projection protocol. Inside the pinned 0.3.1
+runner the JDK 21 [compiler adapter](../capsules/suite/oracle/Bytecode.java)
+redirects only source compilation. Playtest keeps ownership of playtest.toml,
+JVM class discovery, extensions, execution, filtering and its HTML, JUnit and
+JSON reports. Use `WL_NO_BAKE=1 playtest test` for a control run with the
+unmodified compiler path, including projects that require annotation processors.
+The cached compiler disables annotation processing and implicit JDK options.
+
+    WL_CACHE_LOG=1 playtest test
+    playtest batch 2 --report /tmp/trial.json project-a project-b
+    playtest batch 2 --under /path/to/worktrees
+    WORLDLINE_SDK=/path/to/kit bash capsules/suite/oracle/benchmark.sh ../aero
+
+The batch discovers immediate children with playtest.toml, or accepts explicit
+project roots. Build their products first. Each project runs with its own working
+directory. The optional new JSON file records the ordered project paths, config
+digests and individual exits. The batch returns the largest code, with 101 for
+a lost child or a changed configuration. Use the full path to the installed kit
+when invoking the benchmark from Worldline. It compares the pinned runner with
+the native launcher in temporary Aero copies. Only report duration is normalized.
+
+For build scripts, `playtest bake MODE SOURCE_DIRECTORY NEW_OUTPUT [CLASSPATH ...]`
+accepts product and driver (Java 8 JAR), spec (Java 8 classes), probe (tool JDK
+classes), game and agent (GAME_JDK classes). For classes supply an empty output
+directory. Source paths and ordered classpath contents, JDK identity, build mode
+and compiler wrapper identity determine the key. Class files and JARs are
+verified before and after copying. The default is a private directory under
+/dev/shm shared across worktrees. WORLDLINE_CACHE selects an alternative
+owner-only directory. There is no automatic eviction. A damaged entry stops
+the run. Quarantine that key while idle and repeat. Compiled artifacts may
+be shared. A successful spec or projection verdict is always recomputed.

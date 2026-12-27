@@ -1,17 +1,21 @@
 #!/bin/bash
-# Run the reviewed Playtest distribution in the caller's project directory.
-set -eu
-dist=${PLAYTEST_HOME:-$HOME/.local/share/playtest/0.3.1}
-jar=$dist/worldline-test-runner-0.3.1.jar
-digest=b48bc1fc3d144f2ea2ea6a9c827d6d12efc3c63e2980b2b741ca49f492d0070b
-jdk=${JAVA_HOME:-$HOME/.local/share/jdk/21}
-if [[ ! -f $jar || ! -x $jdk/bin/java ]]; then
-  echo 'Playtest requires JDK 21 in JAVA_HOME and the 0.3.1 distribution in PLAYTEST_HOME.' >&2
-  exit 101
+# Bootstrap the same native CLI that the standalone kit exports.
+set -euo pipefail
+src=$(cd "$(dirname "$0")" && pwd)
+caps=$(cd "$src/../.." && pwd)
+export JAVA_HOME=${JAVA_HOME:-$HOME/.local/share/jdk/21}
+dir=/dev/shm/worldline-sdk-$(id -u)
+mkdir -pm700 "$dir"
+[[ ! -L $dir && $(stat -c %u:%a "$dir") == "$(id -u):700" ]] || exit 101
+key=$(sha256sum "$src"/{compile.sh,Bytecode.java,playtest.c,consumer.h} "$caps/chamber/oracle/native/runtime.h" "$caps"/{sha256,base}/*.[ch] "$JAVA_HOME/release" | sha256sum | cut -c1-64)
+if [[ ! -x $dir/$key/playtest ]]; then
+ (
+  flock 9
+  [[ ! -x $dir/$key/playtest ]] || exit 0
+  stage=$(mktemp -d "$dir/tmp.XXXXXXXX")
+  trap 'rm -rf -- "$stage"' EXIT
+  bash "$src/compile.sh" "$stage"
+  mv -T "$stage" "$dir/$key"
+ ) 9>"$dir/lock"
 fi
-actual=$(sha256sum <"$jar") || exit 101
-if [[ ${actual%% *} != "$digest" ]]; then
-  echo 'Unrecognized Playtest runner. Check the distribution against the reviewed build.' >&2
-  exit 101
-fi
-exec "$jdk/bin/java" -cp "$jar" worldline.cli.SpecRun "$@"
+exec "$dir/$key/playtest" "$@"

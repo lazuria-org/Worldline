@@ -25,9 +25,10 @@ optional and their reviewed data under `src/playtest/resources`.
 - Put infrastructure in C capsules. Reusable harness, exploration and Lab changes
   belong in Capsule C. Use `./wl skills` to find c-best-practices, c-review, c-port,
   c-performance, capsule-design and echo-chamber.
-- Use Java for JVM integration, game probes and proof drivers. The Java 21 bridge
-  still handles legacy commands. Maintain compatibility while moving infrastructure
-  out of it. Do not add another planning, queue or comparison engine there.
+- Use Java for JVM integration, game probes and proof drivers. The command layer
+  lives under `capsules/chamber/oracle/native`. Keep planning, queueing and
+  comparisons native. Run `bash capsules/chamber/oracle/native/parity.sh`
+  with the historical fixtures to compare against the archived Java CLI.
 - Keep game and loader code in their respective projects. Add a scenario as data,
   using the original game to answer it. Do not translate game methods into C or
   restore the retired simulator from another worktree. Before reusing historical
