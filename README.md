@@ -11,6 +11,22 @@ original game with Lazuria Loader, with optional optimizations and mod packs.
 Use the [Atlas](docs/atlas.md) to find prior experiments, evidence and open
 questions. Build the [standalone proof runtime](docs/runtime.md) from this checkout.
 
+## Where Playtest is
+
+Playtest is the test runner for mods and servers that ships with Worldline: `playtest test` runs your specs and writes a
+report. To use it, start with [your first spec](docs/playtest/getting-started.md) and the
+[project layout](docs/playtest/project-layout.md). [What works today](docs/playtest/status.md) lists the rest.
+
+Its source is in [capsules/suite/oracle/proofs/playtest](capsules/suite/oracle/proofs/playtest):
+
+| Folder | What it is |
+| --- | --- |
+| [`api`](capsules/suite/oracle/proofs/playtest/api) | what a spec is written with: `PlaytestSpec`, `test`, `expect` |
+| [`runner`](capsules/suite/oracle/proofs/playtest/runner) | the `playtest` command |
+| [`gradle-plugin`](capsules/suite/oracle/proofs/playtest/gradle-plugin) | the same from Gradle |
+| [`examples`](capsules/suite/oracle/proofs/playtest/examples) | specs to start from |
+| [`acceptance`](capsules/suite/oracle/proofs/playtest/acceptance) | Playtest's own tests |
+
 ## Start locally
 
 Linux x64 or WSL, Bash, Clang, GCC, Git, libjansson-dev, JDK 21, an executable /dev/shm and the
