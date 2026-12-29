@@ -19,7 +19,7 @@ and recordings. Preserve distinct evidence profiles across JDKs.
    observation or missing target stays unresolved. The Lab may propose a faster
    candidate. It cannot change its own criteria, budget or evidence.
 
-The normal product is the official game with Lazuli Loader. Use the following
+The normal product is the official game with Lazuria Loader. Use the following
 comparisons as a development plan. They do not constitute a completed test matrix.
 
 | Question | Control | Candidate |

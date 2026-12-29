@@ -6,7 +6,7 @@ evidence. It ships no game or mod archives.
 
 Start with the [architecture](DESIGN.md), the [command guide](docs/toolchain.md)
 or [replaying recorded questions](docs/replay.md). The target for new work is the
-original game with Lazuli Loader, with optional optimizations and mod packs.
+original game with Lazuria Loader, with optional optimizations and mod packs.
 
 Use the [Atlas](docs/atlas.md) to find prior experiments, evidence and open
 questions. Build the [standalone proof runtime](docs/runtime.md) from this checkout.

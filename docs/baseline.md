@@ -1,6 +1,6 @@
 # Original game and loader measurements
 
-Run the official game and the same game with the pinned Lazuli Loader in fresh
+Run the official game and the same game with the pinned Lazuria Loader in fresh
 headless JVMs. Use the [installed archive](runtime.md).
 Keep its artifacts, compiled drivers and local inputs unchanged until the run ends.
 The client needs the existing clientstep runner, launcher, official and headless
