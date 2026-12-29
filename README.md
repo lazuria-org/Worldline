@@ -17,7 +17,7 @@ Playtest is the test runner for mods and servers that ships with Worldline: `pla
 report. To use it, start with [your first spec](docs/playtest/getting-started.md) and the
 [project layout](docs/playtest/project-layout.md). [What works today](docs/playtest/status.md) lists the rest.
 
-Its source is in [capsules/suite/oracle/proofs/playtest](capsules/suite/oracle/proofs/playtest):
+The [Playtest source directory](capsules/suite/oracle/proofs/playtest) contains these components.
 
 | Folder | What it is |
 | --- | --- |

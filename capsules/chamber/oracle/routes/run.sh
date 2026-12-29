@@ -81,7 +81,8 @@ trial() (
     mkfifo "$home/in"
     exec 7<>"$home/in"
     : >"$log"
-    "${cmd[@]}" -Dlazuria.host.port=28973 -cp "$cp:$original" lazuria.launch.Launch host --gameDir "$g" \
+    # The interactive host screen sends mod output to console.log. Keep every route witness on stdout.
+    "${cmd[@]}" -Dlazuria.host.console=raw -Dlazuria.host.port=28973 -cp "$cp:$original" lazuria.launch.Launch host --gameDir "$g" \
       <&7 >"$log" 2>&1 &
     pid=$!
     while kill -0 "$pid" 2>/dev/null; do
