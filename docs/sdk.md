@@ -50,8 +50,8 @@ The root `playtest.toml` selects the runtime and product classpath. Write
 Java specs under `src/playtest/java` using `org.lazuria.playtest.PlaytestSpec`.
 The report goes to `build/playtest/report.html`. Use `[runtime]` with
 `enabled = false` for an offline API spec. A game-enabled project can require
-external artifacts, providers and downloads. The shared guide in
-`lazuria-docs/docs/playtest/getting-started.md` includes a runnable example.
+external artifacts, providers and downloads. The [first Playtest spec](playtest/getting-started.md)
+includes a runnable example.
 
 ## Compare an optional native projection
 

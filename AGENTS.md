@@ -7,13 +7,12 @@ without changes. Preserve Worldline 2's drivers, research and recorded evidence.
 
 ## Shared documentation
 
-Use the independent `lazuria-docs` repository for the developer guides.
-Use `LAZURIA_DOCS` or default to the adjacent `../lazuria-docs` checkout.
-Read `$LAZURIA_DOCS/AGENTS.md`, `$LAZURIA_DOCS/docs/worldline/overview.md`
-and `$LAZURIA_DOCS/docs/playtest/project-layout.md` before changing public behavior. Update
-affected guides and run `java Docs.java` there. Treat `archive/` as versioned
-research. Keep local build and verification commands usable without the docs.
-If that checkout is unavailable, report the documentation gap separately.
+Keep guides under `docs/` in the same commit as the behavior they describe.
+Review each public page before setting `publish: true` in its front matter.
+LazuriaDocs collects pinned commits. Never edit generated site pages by hand.
+Builds and offline tests must work without a documentation checkout.
+Read [the developer guide](docs/overview.md) and [Playtest layout](docs/playtest/project-layout.md)
+before changing commands, public behavior or project conventions.
 
 The public test interface is Playtest. Preserve `playtest.toml`,
 `src/playtest/java` and `build/playtest` conventions. Use the existing

@@ -39,8 +39,10 @@ the Worldline offline gate build independently of one another.
     ./wl sdk /path/to/new/kit
 
 With the reviewed Playtest distribution installed, run the exported
-`playtest test` from the consumer root. See the shared guides in
-`lazuria-docs/docs/playtest/` and the [local setup](docs/sdk.md).
+`playtest test` from the consumer root. Start with the [developer guide](docs/overview.md),
+[native tools](docs/native.md) and [local setup](docs/sdk.md). See the
+[first spec](docs/playtest/getting-started.md), [project layout](docs/playtest/project-layout.md)
+and [compatibility table](docs/playtest/status.md) for Playtest.
 
 ## Use existing evidence
 
