@@ -45,7 +45,7 @@ peak memory, allocation, warmup and the cost of native transfers under fixed loa
 
 The [native CLI](capsules/chamber/oracle/native/main.c) owns planning, archive
 inspection, graphs, criteria, calibration and proof orchestration. Its differential
-test compares 45 invocations against the frozen Java CLI at 2dd0048, including
+test compares 45 invocations against the frozen Java CLI at f3e0ef2, including
 failed and unresolved cases. Only executable identities and the checkout path
 of the local skill differ by design. The [development SDK](docs/sdk.md) keeps
 the public Playtest runner as a versioned provider. Bash bootstraps

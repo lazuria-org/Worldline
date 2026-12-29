@@ -66,7 +66,7 @@ With the private runtime installed, run the following from this checkout.
     bash capsules/diff/oracle/performance.sh
     ./wl check --live --jobs 4
 
-Parity reads the old CLI from commit 2dd0048 into temporary storage. It checks
+Parity reads the old CLI from commit f3e0ef2 into temporary storage. It checks
 stdout and exit status against [45 commands](../capsules/chamber/oracle/native/commands.txt).
 Only four implementation digests and the project skill's absolute path are
 normalized. Error wording on stderr is diagnostic. The timing experiment checks

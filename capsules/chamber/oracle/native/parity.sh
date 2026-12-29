@@ -22,7 +22,7 @@ for side in clientstep lockstep; do
   done < <(find "$runtime/archive/.worldline/$side" -name '*.trace.gz' -print0)
 done
 mkdir "$work/previous"
-git archive 2dd0048c03a50fb207550647a5492f5d52e3f229 | tar -x -C "$work/previous"
+git archive f3e0ef206d561b93332215cf73527d8e2600a647 | tar -x -C "$work/previous"
 # Discovery fingerprints its input sources. Feed the retired Java inspector
 # today's identical C inputs in a separate copy. Retain both original tools,
 # all source hashes, the plan key and the complete output comparison.
