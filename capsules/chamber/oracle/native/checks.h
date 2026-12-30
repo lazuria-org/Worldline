@@ -20,6 +20,25 @@ static void check_case(bool ok, T file, int line) {
     int status_;                                                                                             \
     expect(waitpid(child_, &status_, 0) == child_ && WIFEXITED(status_) && WEXITSTATUS(status_) == 2);       \
   } while (0)
+static void check_peer(void) {
+  T host="[host] BoronTrial [/127.0.0.1:1234] logged in with entity id 3\nPEER joined\n"
+         "PEER fixture 1 65 2\nFEED pipe 1\nTRANSFER stocked 1 0 0\nTRANSFER taken 0 1 0\n"
+         "TRANSFER returned 1 0 0\n[host] conservation moves=4 violations=0 crafts=0 items=10\n"
+         "[host] Stopped\n";
+  expect(truth(field(peer_endpoint(host,true,false,true,false),"matched")));
+  rejects(peer_endpoint(host,true,false,false,false));
+  rejects(peer_endpoint(strstr(host,"PEER joined"),true,false,true,false));
+  T body="BORON_READY client\nPEER connected\nPEER opening -1 67 2\n"
+         "TRANSFER received 1 0 0\nTRANSFER confirmed 0 1 0\nTRANSFER settled 1 0 0\n";
+  expect(truth(field(peer_endpoint(body,false,true,true,false),"matched")));
+  rejects(peer_endpoint(body,false,false,true,false));
+  rejects(peer_endpoint(body,false,true,true,true));
+  rejects(peer_endpoint("PEER connected\nPEER opening 1 2 3\n",false,false,true,false));
+  T bad="PEER connected\nPEER opening 1 2 3\nTRANSFER received 1 0 0\n"
+        "TRANSFER confirmed 0 1 0\nTRANSFER settled 1 1 0\n";
+  expect(!truth(field(peer_endpoint(bad,false,false,true,false),"matched")));
+}
+
 static void check_stalls(void) {
   J rows=A();
   for (int i=0;i<360;i++)
@@ -359,6 +378,7 @@ static void run_checks(void) {
   check_atlas();
   check_routes();
   check_stalls();
+  check_peer();
   check_catalog();
   check_archive();
   check_evidence();

@@ -454,6 +454,27 @@ A changed route outcome fails on a stable comparison. This evaluates
 supplied observations. Keep the launch logs and the actual mod witness.
 There is no connected guest in this profile.
 
+## Verifying transfers with a connected guest
+
+    ./wl peer /private/remote-run --out /private/peer.json
+
+Use the directory printed by Boron's `./boron remote mango` or
+`./boron remote silver`. Keep `inputs.sha256` and both host and guest
+logs from each of the control and candidate launches. The runner uses
+two separate local JVMs and a loopback connection for each arm.
+
+The guest must open the chest observed by its host, receive one unit,
+move it into inventory and put it back. The guest waits for the host to
+acknowledge each state through a block update. The judge checks the login,
+the three observations at both ends, the empty cursor, four moves with
+zero conservation violations, activation witnesses and a clean host stop.
+A local inventory prediction alone cannot satisfy these checks.
+
+Mango feeds the chest through two transport pipes. Silver starts with a
+direct deposit. These observations cover one guest and one chest per run.
+They do not exercise a routed network, a processing machine or concurrent
+writers. Retain the raw logs privately to rejudge the same run.
+
 ## Replaying travel stalls
 
     ./wl stalls /private/run1/stdout --repeat /private/run2/stdout --limit-ms 100 --out /private/stalls.json
