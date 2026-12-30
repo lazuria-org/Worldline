@@ -417,7 +417,11 @@ the fixture chunks explicitly and disables host chunk unloading during the trans
 hashes, raw observations and report.json in a new directory. Keep them out of Git.
 
 Each run injects one iron ore through the BuildCraft 2.1.1 API into two cobblestone pipes
-per route. Count the destination, other slots, pipe contents and drops after 240 world ticks.
+per route. Solo observes after each client tick. A test-only Lazuria adapter samples
+the dedicated host at CLIENT_TICK after the world and entities advance. The host
+must provide this event once per tick. A skipped or duplicate world time after
+injection invalidates the capture. Count the destination, other slots, pipe
+contents and drops after 240 world ticks.
 An empty chest must receive the ore. An unpowered IC2 1.00 macerator is compared against
 singleplayer on the same loader, with slot 0 as the input. A matching ejection can pass
 equivalence. Read `outcome` to learn whether delivery worked. First arrival is diagnostic.

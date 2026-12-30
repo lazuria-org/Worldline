@@ -29,7 +29,10 @@ public final class mod_RouteProbe extends BaseMod {
     public static mod_RouteProbe active;
     public mod_RouteProbe() {
         active = this;
-        if (!Boolean.getBoolean("route.solo")) ModLoader.SetInGameHook(this, true, true);
+    }
+
+    public static boolean hostTick(Object client) {
+        return active == null || active.step(((Minecraft)client).world);
     }
     public String Version() { return "1"; }
 
@@ -107,8 +110,6 @@ public final class mod_RouteProbe extends BaseMod {
         }
     }
 
-    public boolean OnTickInGame(Minecraft mc) { return step(mc.world); }
-
     public boolean step(World w) {
         try {
             if (w == null || warmup++ < 60) return true;
@@ -122,15 +123,13 @@ public final class mod_RouteProbe extends BaseMod {
                 started = true;
             }
             int elapsed = callbacks++;
-            // A host can tick its world more than once between callbacks.
-            // Keep the original setup cadence, then measure from actual injection.
+            // Both sides step after a game tick. A missing sample is not a late delivery.
             if (elapsed == READY) {
                 injected = previous = w.getTime();
             } else if (elapsed > READY) {
                 long now = w.getTime();
-                if (now < previous || now - injected > WINDOW)
+                if (now != previous + 1 || now - injected > WINDOW)
                     throw new IllegalStateException("missing exact observation tick");
-                if (now == previous) return true;
                 previous = now;
                 elapsed = READY + (int)(now - injected);
             }

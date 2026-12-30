@@ -48,6 +48,12 @@ remap clientOfficial named "$work/api.jar" "$work/named-api.jar" "$original"
 compile=(javac -Xlint:-options -proc:none --release 8)
 "${compile[@]}" -cp "$named:named-api.jar" -d classes "$src/mod_RouteProbe.java"
 jar cf named.jar -C classes .
+"${compile[@]}" -cp "$build/classes/spi" -d ticks "$src/RouteTicks.java"
+mkdir -p ticks/META-INF/services
+echo worldline.routes.RouteTicks > ticks/META-INF/services/lazuria.api.Adapter
+echo '{"schemaVersion":1,"id":"worldline-routes","version":"1.0.0"}' > ticks/fabric.mod.json
+# The paired arms build independently. Keep the observer byte-identical.
+jar --create --date=2000-01-01T00:00:00Z --file pack/mods/worldline-routes.jar -C ticks .
 remap named clientOfficial "$work/named.jar" "$work/pack/mods/RouteProbe.zip" "$named"
 "${compile[@]}" -cp "$build/classes/launch:$deps/fabric-loader-0.19.3.jar" -d boot "$src/RouteBoot.java"
 "${compile[@]}" -cp "classes:$named:named-api.jar" -d guest "$src/RouteClient.java"
