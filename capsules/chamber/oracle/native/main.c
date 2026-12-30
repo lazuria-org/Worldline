@@ -19,6 +19,7 @@
 #include "evaluation.h"
 #include "research.h"
 #include "sensitivity.h"
+#include "stalls.h"
 #include "checks.h"
 #include "pilot.h"
 // clang-format on
@@ -36,13 +37,14 @@ static const struct {
     {"inventory", "--mods A B"},
     {"coverage", "--full FILE"},
     {"session", "--live"},
+    {"stalls", "TRACE --repeat TRACE --limit-ms N --out FILE"},
     {"catalog", ""},
     {"persistence", ""},
     {"simulate", "--out FILE --full FILE"},
     {"propose", "FILE"},
     {"discover", "FOLDER --contracts FILE"},
     {"assess", "PROFILE OBSERVATIONS --machine ID"},
-    {"routes", "MANIFEST|mango --live --all --template --observations FILE --reference FILE --out FILE"},
+    {"routes", "MANIFEST|mango --live --all --template --observations FILE --reference FILE --matrix DIR --out FILE"},
     {"mods", "--live --calibrate --jobs N --pair A B --pin FILE"},
     {"plan", "--all --sample N --seed N --mods A B --script INDEX"},
     {"echo", "--all --sample N --seed N --jobs N --live --plant --candidate FILE --out FILE"},
@@ -97,7 +99,7 @@ static void parse_options(int argc, char **argv) {
     set(flags, k, values);
   }
   int n = eq(command, "skills")                             ? (len(args) > 0)
-          : has(words("propose discover routes"), command)  ? 1
+          : has(words("propose discover routes stalls"), command)  ? 1
           : has(words("eval grade assess unpack"), command) ? 2
                                                             : 0;
   need(len(args) == n, fmt("usage: ./wl %s %s", command, usage));
@@ -109,12 +111,14 @@ static void parse_options(int argc, char **argv) {
     need(!flag("scripts") || (flag("moments") && flag("plan")), "--scripts requires --moments --plan");
   }
   if (eq(command, "routes"))
-    one("template observations live");
+    one("template observations live matrix");
   if (eq(command, "echo"))
     one("live plant candidate");
   need(count("jobs", 4) >= 1 && count("jobs", 4) <= 8, "choose 1 to 8 parallel JVMs");
 }
 static J dispatch(void) {
+  if (eq(command, "stalls"))
+    return stalls();
   if (eq(command, "skills"))
     return skill();
   if (eq(command, "cycle"))
@@ -236,7 +240,7 @@ int main(int argc, char **argv) {
   parse_options(argc, argv);
   J output = dispatch();
   if (output) {
-    if (flag("out") && (eq(command, "compose") || (eq(command, "routes") && !flag("live"))))
+    if (flag("out") && (eq(command, "compose") || eq(command, "stalls") || (eq(command, "routes") && !flag("live"))))
       publish(opt("out", NULL), output);
     puts(dump(output, JSON_INDENT(2)));
   }

@@ -201,10 +201,66 @@ static J mango_live(J plan, T dir) {
   publish(path(dir, "report.json"), report_);
   return report_;
 }
+/* Replay both sides from the actual rows. A precomputed report cannot certify itself. */
+static T matrix_inputs(J control, J candidate) {
+  J common = A();
+  T added = NULL, jar = "  pack/mods/worldline-candidate.jar";
+  EACH(line, candidate) {
+    T value = text(line);
+    need(strlen(value) > 66 && hexadecimal(slice(value, 64)), "missing route input hash");
+    if (eq(value + 64, jar)) {
+      need(!added, "duplicate route candidate");
+      added = slice(value, 64);
+    } else
+      add(common, line);
+  }
+  need(added && len(common) && same(control, common), "expected only the candidate JAR to change");
+  return added;
+}
+static J route_matrix(J plan, T dir) {
+  mango_plan(plan);
+  J base = lines(path(dir,"control/inputs.sha256"));
+  T change = matrix_inputs(base, lines(path(dir,"candidate/inputs.sha256")));
+  T inputs = fingerprint(base);
+  J runs = D(), comparisons = D();
+  bool repeatable = true, registry = true, timing = true, failed = false, missing = false;
+  STRS(arm, "control", "candidate") STRS(mode, "solo", "host") {
+    T key = fmt("%s/%s", arm, mode);
+    J a = route_trace(plan,lines(path(dir,fmt("%s1.obs",key))),inputs);
+    J b = route_trace(plan,lines(path(dir,fmt("%s2.obs",key))),inputs);
+    if (!same(a,b)) repeatable = false;
+    set(runs,key,a);
+  }
+  STRS(edge,"control/solo control/host","candidate/solo candidate/host",
+       "control/solo candidate/solo","control/host candidate/host") {
+    J pair = words(edge), ref = field(runs,strAt(pair,0)), actual = field(runs,strAt(pair,1));
+    if (!same(field(ref,"registry"),field(actual,"registry"))) registry = false;
+    J report_ = route_report(plan,actual,ref);
+    if (eq(s(report_,"verdict"),fail)) failed = true;
+    if (eq(s(report_,"verdict"),open_state)) missing = true;
+    J changes = A();
+    EACH(row,field(actual,"cases")) {
+      J prior = field(item(field(ref,"cases"),(int)rowi),"observation");
+      if (num(prior,"first")!=num(field(row,"observation"),"first"))
+        add(changes,field(row,"case"));
+    }
+    if (len(changes)) timing = false;
+    set(report_,"arrival_changes",changes);
+    set(comparisons,edge,report_);
+  }
+  result = !registry || !repeatable ? 2 : failed ? 1 : missing || !timing ? 2 : 0;
+  return O("scope",S_("supplied Mango solo and host observations, no guest"),"inputs",S_(inputs),
+           "candidate_sha256",S_(change),"stable",B(repeatable),"registry",B(registry),
+           "arrival_equal",B(timing),"comparisons",comparisons,"verdict",S_(status(result)));
+}
 static J routes_command(void) {
   T manifest = strAt(args, 0);
   J plan = route_plan(eq(manifest, "mango") ? data("routes/mango.json") : load(manifest), flag("all"));
   need(!flag("reference") || flag("observations"), "reference requires observations");
+  if (flag("matrix")) {
+    need(eq(manifest,"mango") && !flag("all"), "matrix requires routes mango");
+    return route_matrix(plan,opt("matrix",NULL));
+  }
   if (flag("template"))
     return route_template(plan);
   if (!flag("observations") && !flag("live"))

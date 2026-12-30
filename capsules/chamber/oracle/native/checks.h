@@ -20,6 +20,23 @@ static void check_case(bool ok, T file, int line) {
     int status_;                                                                                             \
     expect(waitpid(child_, &status_, 0) == child_ && WIFEXITED(status_) && WEXITSTATUS(status_) == 2);       \
   } while (0)
+static void check_stalls(void) {
+  J rows=A();
+  for (int i=0;i<360;i++)
+    add(rows,S_(fmt("STREAM_FRAME %d 10000 %d 800 100 0",i,i==228?99999100:100)));
+  add(rows,S_("STREAM_TRIP frames=360 ticks=60 p50=1000 p95=1000 p99=1000 max=100000000"));
+  add(rows,S_("LIVESCENE passed"));
+  J run=stall_trace(rows,100);
+  expect(len(field(run,"events"))==1 && num(run,"worst_frame")==228);
+  J spike=item(field(run,"events"),0);
+  expect(eq(s(spike,"phase"),"movement") && num(spike,"tick")==38);
+  expect(len(field(stall_trace(rows,101),"events"))==0);
+  rejects(stall_trace(rows,0));
+  rejects(json_array_remove(rows,359);stall_trace(rows,100));
+  rejects(json_array_remove(rows,361);stall_trace(rows,100));
+  rejects(json_array_set(rows,1,at(rows,0));stall_trace(rows,100));
+  rejects(json_array_set(rows,1,S_("STREAM_FRAME 1 10000 -2 800 100 0"));stall_trace(rows,100));
+}
 static void check_catalog(void) {
   J p = field(profiles, "electric-furnace-example"), sample = data("furnace.observations.json");
   J faults = O("conservation", L(S_("ground"), N(1)), "persistence", L(S_("restored"), pair(0, 0)),
@@ -218,6 +235,12 @@ static void check_world(void) {
   rejects(complete_trace("t2", "t 1 2 3 4 5 1+ 1- 1 2\n"));
 }
 static void check_routes(void) {
+  T hash_ = hash("route candidate"), shared = fmt("%s  pack/mods/machine.jar",hash("machine"));
+  J baseline = L(S_(shared)), candidate = S_(fmt("%s  pack/mods/worldline-candidate.jar",hash_));
+  expect(eq(matrix_inputs(baseline,L(candidate,S_(shared))),hash_));
+  rejects(matrix_inputs(baseline,baseline));
+  rejects(matrix_inputs(baseline,L(candidate,candidate,S_(shared))));
+  rejects(matrix_inputs(baseline,L(candidate,S_(fmt("%s  pack/mods/other.jar",hash_)))));
   J spec = data("routes/mango.json"), plan = route_plan(spec, false);
   expect(len(get(plan, "cases")) == 12 && same(plan, route_plan(spec, true)));
   J probe = words("west east down up north south");
@@ -326,6 +349,7 @@ static void run_checks(void) {
   check_research();
   check_atlas();
   check_routes();
+  check_stalls();
   check_catalog();
   check_archive();
   check_evidence();

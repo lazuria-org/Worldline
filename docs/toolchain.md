@@ -435,6 +435,40 @@ arrival and no remaining inventory) and `reference` (equal terminal counts). Sup
 reference also checks the other policies against its settled state. This offline mode
 assesses the submitted rows only. Use the live report to require repeats and input hashes.
 
+### Comparing a whole pack with an added mod
+
+    ./wl routes mango --matrix /private/pair --out /private/report.json
+
+Use sibling `control` and `candidate` directories from two fresh live
+runs. The matrix re-reads the four observation streams under each arm.
+It checks the complete input lists and accepts exactly one additional
+`pack/mods/worldline-candidate.jar`. The candidate hash appears separately.
+The judge compares solo against host and control against candidate in
+both modes. It checks registry identity, repeats, material balance and
+the first observed input tick. Arrival drift alone is unresolved.
+A changed route outcome fails on a stable comparison. This evaluates
+supplied observations. Keep the launch logs and the actual mod witness.
+There is no connected guest in this profile.
+
+## Replaying travel stalls
+
+    ./wl stalls /private/run1/stdout --repeat /private/run2/stdout --limit-ms 100 --out /private/stalls.json
+
+Capture the fixed 128-block desktop route twice in clean processes using
+copies of the same starter, JDK, driver, build and video options. The
+tool reads the original 360 frame rows, verifies their order, their
+maximum duration, the 60 ticks and the completion marker. Save the run
+manifests alongside the report. Matching the hardware and fixtures is
+the caller's responsibility. Supplying the same log twice is rejected.
+
+The default threshold is 50 ms inclusive. The output preserves the trace
+digests, every long frame, its replay prefix length, tick, UTC time,
+upload volume and movement, submission and final wait costs. Run the
+same input from the beginning through that prefix to revisit the event.
+Recurrence requires the same frame index and dominant phase. These are
+timing observations. A matching phase alone cannot identify a root cause.
+An empty list describes only the recorded route.
+
 ## Find work that already exists
 
 The installed game and archive profiles have different driver identities.
