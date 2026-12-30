@@ -1,7 +1,20 @@
 /* Rejudge both ends of a real menu transaction. A client-side prediction is
  * never an acknowledgement. The server changes a nearby block after each
  * committed move, which the guest must observe before the next interaction. */
-static J peer_endpoint(T log, bool host, bool candidate, bool pipe, bool aero) {
+typedef enum { PEER_CHEST, PEER_PIPE, PEER_LOGISTICS } PeerRoute;
+
+static J peer_endpoint(T log, bool host, bool candidate, PeerRoute route, bool aero) {
+  bool pipe=route==PEER_PIPE, logistics=route==PEER_LOGISTICS;
+  /* Bits from the guest chest to the provider are 0..3. The shared junction
+   * at bit 2 branches through bits 4 and 5 to the top of the machine. */
+  T routed[] = {"LOGISTICS provider 1 basic 3 request 2",
+                "LOGISTICS unavailable 14 rejected",
+                "LOGISTICS quiet 40 stock 3 input 0 chest 0 moving 0",
+                "LOGISTICS order 15 machine",
+                "LOGISTICS delivered path 60 stock 2 input 1 chest 0 moving 0",
+                "LOGISTICS order 15 chest",
+                "LOGISTICS delivered path 15 stock 1 input 1 chest 1 moving 0"};
+  int route_count = (int)(sizeof routed / sizeof routed[0]), seen = 0;
   T expected[2][3]={{"TRANSFER received 1 0 0","TRANSFER confirmed 0 1 0","TRANSFER settled 1 0 0"},
                     {"TRANSFER stocked 1 0 0","TRANSFER taken 0 1 0","TRANSFER returned 1 0 0"}};
   T marker=host ? "PEER fixture " : "PEER opening ";
@@ -22,8 +35,14 @@ static J peer_endpoint(T log, bool host, bool candidate, bool pipe, bool aero) {
       need(len(xyz)==3,"expected the observed chest position");
       for (int i=0;i<3;i++) integer(strAt(xyz,i));
     }
+    if (prefix(line,"LOGISTICS ")) {
+      need(host && logistics && here_ && !feeds && !row && seen<route_count,"unexpected logistics observation");
+      if (!eq(line,routed[seen++])) ok=false;
+    }
     if (prefix(line,"FEED ")) {
-      need(host && here_ && !row && eq(line,pipe ? "FEED pipe 1" : "FEED chest 1"),"wrong source");
+      T source=logistics ? "FEED logistics 1" : pipe ? "FEED pipe 1" : "FEED chest 1";
+      need(!logistics || seen==route_count,"missing logistics route evidence");
+      need(host && here_ && !row && eq(line,source),"wrong source");
       feeds++;
     }
     if (prefix(line,"MACHINE ")) {
@@ -63,7 +82,11 @@ static J peer_transfer(void) {
        strstr(inputs,"  driver.jar\n") && strstr(inputs,"  pack/mods/peer.jar\n"),
        "missing candidate or private peer driver");
   bool silver=strstr(inputs,"  pack/mods/buildcraft-client-B-transport-3.1.5.zip\n")!=NULL;
+  bool logistics=strstr(inputs,"  logistics-v1\n")!=NULL;
+  need(!logistics || (silver && strstr(inputs,"  pack/mods/LogisticsPipes-BC3-0.2.5B.zip\n")),
+       "missing logistics installation");
   bool aero=strstr(inputs,"  pack/mods/aero-pack-test.jar\n")!=NULL;
+  PeerRoute route=logistics ? PEER_LOGISTICS : silver ? PEER_CHEST : PEER_PIPE;
   J arms=D();
   STRS(id,"control","candidate") {
     bool added=eq(id,"candidate");
@@ -72,14 +95,15 @@ static J peer_transfer(void) {
       T body=readfile(path(dir,fmt("%s-%s.log",id,side)));
       need(strstr(body,silver ? "Starting BuildCraft 3.1.5" : "Mod Loaded: mod_BuildCraftTransport 2.1.1"),
            "wrong pack transport");
-      J witness=peer_endpoint(body,eq(side,"host"),added,!silver,aero);
+      J witness=peer_endpoint(body,eq(side,"host"),added,route,aero);
       if (!truth(field(witness,"matched"))) result=1;
       set(pair_,side,witness);
     }
     need(eq(s(field(pair_,"host"),"chest"),s(field(pair_,"guest"),"chest")),"peers saw different chests");
     set(arms,id,pair_);
   }
-  return O("scope",S_(silver ? "Silver chest round trip" : "Mango pipe-fed chest round trip and macerator input"),
+  return O("scope",S_(logistics ? "Silver routed requests to macerator and chest, then guest round trip" :
+                      silver ? "Silver chest round trip" : "Mango pipe-fed chest round trip and macerator input"),
            "candidate_sha256",S_(slice(inputs,64)),"inputs",S_(hash(inputs)),"aero",B(aero),
            "arms",arms,"verdict",S_(status(result)));
 }

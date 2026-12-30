@@ -21,6 +21,7 @@
 #include "sensitivity.h"
 #include "stalls.h"
 #include "peer.h"
+#include "expedition.h"
 #include "checks.h"
 #include "pilot.h"
 // clang-format on
@@ -39,6 +40,7 @@ static const struct {
     {"coverage", "--full FILE"},
     {"session", "--live"},
     {"peer", "DIRECTORY --out FILE"},
+    {"expedition", "DIRECTORY --out FILE"},
     {"stalls", "TRACE --repeat TRACE --limit-ms N --out FILE"},
     {"catalog", ""},
     {"persistence", ""},
@@ -101,7 +103,7 @@ static void parse_options(int argc, char **argv) {
     set(flags, k, values);
   }
   int n = eq(command, "skills")                             ? (len(args) > 0)
-          : has(words("propose discover routes stalls peer"), command)  ? 1
+          : has(words("propose discover routes stalls peer expedition"), command)  ? 1
           : has(words("eval grade assess unpack"), command) ? 2
                                                             : 0;
   need(len(args) == n, fmt("usage: ./wl %s %s", command, usage));
@@ -123,6 +125,8 @@ static J dispatch(void) {
     return stalls();
   if (eq(command, "peer"))
     return peer_transfer();
+  if (eq(command, "expedition"))
+    return expedition();
   if (eq(command, "skills"))
     return skill();
   if (eq(command, "cycle"))
@@ -244,7 +248,7 @@ int main(int argc, char **argv) {
   parse_options(argc, argv);
   J output = dispatch();
   if (output) {
-    if (flag("out") && (eq(command, "compose") || eq(command, "stalls") || eq(command, "peer") || (eq(command, "routes") && !flag("live"))))
+    if (flag("out") && (eq(command, "compose") || eq(command, "stalls") || eq(command, "peer") || eq(command, "expedition") || (eq(command, "routes") && !flag("live"))))
       publish(opt("out", NULL), output);
     puts(dump(output, JSON_INDENT(2)));
   }

@@ -26,23 +26,36 @@ static void check_peer(void) {
          "TRANSFER stocked 1 0 0\nTRANSFER taken 0 1 0\n"
          "TRANSFER returned 1 0 0\n[host] conservation moves=4 violations=0 crafts=0 items=10\n"
          "[host] Stopped\n";
-  expect(truth(field(peer_endpoint(host,true,false,true,false),"matched")));
-  rejects(peer_endpoint(host,true,false,false,false));
+  expect(truth(field(peer_endpoint(host,true,false,PEER_PIPE,false),"matched")));
+  rejects(peer_endpoint(host,true,false,PEER_CHEST,false));
   T misplaced=fmt("%.*s%s%s",(int)(strstr(host,"MACHINE input")-host),host,
                   "MACHINE input 0 other 1 moving 0\n",strstr(host,"TRANSFER stocked"));
-  expect(!truth(field(peer_endpoint(misplaced,true,false,true,false),"matched")));
+  expect(!truth(field(peer_endpoint(misplaced,true,false,PEER_PIPE,false),"matched")));
   T omitted=fmt("%.*s%s",(int)(strstr(host,"MACHINE top")-host),host,strstr(host,"TRANSFER stocked"));
-  rejects(peer_endpoint(omitted,true,false,true,false));
-  rejects(peer_endpoint(strstr(host,"PEER joined"),true,false,true,false));
+  rejects(peer_endpoint(omitted,true,false,PEER_PIPE,false));
+  T first = "LOGISTICS provider 1 basic 3 request 2\nLOGISTICS unavailable 14 rejected\n"
+            "LOGISTICS quiet 40 stock 3 input 0 chest 0 moving 0\nLOGISTICS order 15 machine\n";
+  T last = "LOGISTICS order 15 chest\nLOGISTICS delivered path 15 stock 1 input 1 chest 1 moving 0\n"
+           "FEED logistics 1\n";
+  T receipt = "LOGISTICS delivered path 60 stock 2 input 1 chest 0 moving 0\n";
+  T head = fmt("%.*s%s",(int)(strstr(host,"FEED pipe")-host),host,first);
+  T tail = fmt("%s%s",last,strstr(host,"TRANSFER stocked"));
+  T routed = fmt("%s%s%s",head,receipt,tail);
+  expect(truth(field(peer_endpoint(routed,true,false,PEER_LOGISTICS,false),"matched")));
+  rejects(peer_endpoint(fmt("%s%s",head,tail),true,false,PEER_LOGISTICS,false));
+  T wrong = fmt("%sLOGISTICS delivered path 15 stock 2 input 1 chest 0 moving 0\n%s",head,tail);
+  expect(!truth(field(peer_endpoint(wrong,true,false,PEER_LOGISTICS,false),"matched")));
+  rejects(peer_endpoint(routed,true,false,PEER_CHEST,false));
+  rejects(peer_endpoint(strstr(host,"PEER joined"),true,false,PEER_PIPE,false));
   T body="BORON_READY client\nPEER connected\nPEER opening -1 67 2\n"
          "TRANSFER received 1 0 0\nTRANSFER confirmed 0 1 0\nTRANSFER settled 1 0 0\n";
-  expect(truth(field(peer_endpoint(body,false,true,true,false),"matched")));
-  rejects(peer_endpoint(body,false,false,true,false));
-  rejects(peer_endpoint(body,false,true,true,true));
-  rejects(peer_endpoint("PEER connected\nPEER opening 1 2 3\n",false,false,true,false));
+  expect(truth(field(peer_endpoint(body,false,true,PEER_PIPE,false),"matched")));
+  rejects(peer_endpoint(body,false,false,PEER_PIPE,false));
+  rejects(peer_endpoint(body,false,true,PEER_PIPE,true));
+  rejects(peer_endpoint("PEER connected\nPEER opening 1 2 3\n",false,false,PEER_PIPE,false));
   T bad="PEER connected\nPEER opening 1 2 3\nTRANSFER received 1 0 0\n"
         "TRANSFER confirmed 0 1 0\nTRANSFER settled 1 1 0\n";
-  expect(!truth(field(peer_endpoint(bad,false,false,true,false),"matched")));
+  expect(!truth(field(peer_endpoint(bad,false,false,PEER_PIPE,false),"matched")));
 }
 
 static void check_stalls(void) {
@@ -385,6 +398,13 @@ static void run_checks(void) {
   check_routes();
   check_stalls();
   check_peer();
+  I travel[]={80000000,40000000,1000000,50000000};
+  J stats=trip_summary(travel,4);
+  expect(num(stats,"at_least_50ms")==2 && num(stats,"median_ns")==40000000 &&
+         num(stats,"p99_ns")==80000000 && num(stats,"busy_ns")==171000000);
+  rejects(trip_summary(travel,0));
+  rejects(trip_trace("Starting Minecraft server on 127.0.0.1:29821\nEXPEDITION meter pk\nEXPEDITION ready 2 320 seed=173\n",false,2,173,A()));
+  rejects(trip_trace("Starting Minecraft server on 127.0.0.1:29821\nEXPEDITION meter pk\nEXPEDITION ready 4 320 seed=173\nSTEP 1 10 0\n",false,4,173,A()));
   check_catalog();
   check_archive();
   check_evidence();

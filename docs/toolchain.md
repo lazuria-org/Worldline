@@ -458,8 +458,8 @@ There is no connected guest in this profile.
 
     ./wl peer /private/remote-run --out /private/peer.json
 
-Use the directory printed by Boron's `./boron remote mango` or
-`./boron remote silver`. Keep `inputs.sha256` and both host and guest
+Use the directory printed by Boron's `./boron remote mango`,
+`./boron remote silver` or `./boron remote logistics`. Keep `inputs.sha256` and both host and guest
 logs from each of the control and candidate launches. The runner uses
 two separate local JVMs and a loopback connection for each arm.
 
@@ -475,9 +475,45 @@ one ore through the top of an unpowered macerator during the same visit.
 The host must observe one unit in the input, no other occupied slot and
 nothing left in the two pipes before the guest finishes. A chest-only
 Mango log cannot satisfy this check. Silver starts with a direct chest
-deposit. These observations cover one connected guest. They do not test
-power, processing, a routed network or concurrent writers. Retain the
-raw logs privately to rejudge the same run.
+deposit.
+
+The separate logistics profile requires the Silver transport, Logistics
+Pipes 0.2.5B and the logistics fixture marker in the input manifest.
+It verifies the provider, three basic routers and two request pipes.
+The observer numbers the chest endpoint 0 and the next two routers 1
+and 2. Number 3 is the provider. The machine branch leaves router 2
+through 4 and ends at 5. During each order the host records a bit for
+each pipe that actually carried an item. The expected paths use bits
+3, 2, 4, 5 for the machine and 3, 2, 1, 0 for the chest.
+
+An unavailable order must leave all balances untouched for 40 ticks.
+The host then requests one iron ore per destination through the mod API.
+It checks slot zero of an unpowered machine, the chest, the remaining
+stock and all six pipes. A guest uses the chest menu after delivery.
+This covers one connected guest. It excludes GUI ordering, processing
+and concurrent writers. Retain the raw logs privately to rejudge the run.
+
+## Measuring simultaneous travel
+
+    ./wl expedition /private/expedition --out /private/travel.json
+
+Use the output directory of `./boron expedition`. Keep the input hashes
+and all eight logs together. Two and four scripted clients each travel
+320 blocks over fresh terrain, once per seed and arm. The official
+dedicated server runs with Java 8 on loopback. Separate local worlds
+use seeds 173 and -173. The runner sets the starting positions before
+the timed interval and checks the positions every tick.
+
+The judge requires a login and received chunk packets per guest, no
+position correction, all 320 tick samples, the same new chunk coordinates
+and a saved server. It rejects discarded lighting updates and mismatched
+forecast witnesses. It recomputes the timing summaries from tick samples.
+`ticks_with_generation` contains the subset that generated new terrain.
+`busy_ns` sums server tick work. Divide `tps_milli` by 1,000 for the
+effective rate over elapsed wall time, including pacing. `comparable`
+describes the paired workload. A faster result still needs interpretation
+and repetition. This command makes no claim about rendered frames or
+the equality of all blocks in populated worlds.
 
 ## Replaying travel stalls
 
