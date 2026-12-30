@@ -473,6 +473,18 @@ Recurrence requires the same frame index and dominant phase. These are
 timing observations. A matching phase alone cannot identify a root cause.
 An empty list describes only the recorded route.
 
+The same command also reads one StationAPI `sceneN.tsv` file from a
+960-frame Playtest lap. Use the same lap number, starting save, route,
+warmup and previous laps in both sessions. Verify each driver's final
+pass in its log. The table alone cannot establish that the session finished.
+Do not mix a lap and a 360-frame travel log. A lap attributes a frame to
+simulation, update or callback only when exactly one of them accounts for
+more than half its duration. The counters may overlap. Unattributed
+frames stay in the output and cannot establish a recurring phase.
+Use the UTC timestamp to inspect the matching JVM recording.
+
+    ./wl stalls first/scene12.tsv --repeat second/scene12.tsv --limit-ms 100
+
 ## Find work that already exists
 
 The installed game and archive profiles have different driver identities.

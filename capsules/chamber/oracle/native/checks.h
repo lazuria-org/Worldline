@@ -32,6 +32,15 @@ static void check_stalls(void) {
   expect(eq(s(spike,"phase"),"movement") && num(spike,"tick")==38);
   expect(len(field(stall_trace(rows,101),"events"))==0);
   rejects(stall_trace(rows,0));
+  J lap=A();
+  add(lap,S_("frame_ns callback_ns update_ns allocated allocated_frame gc_ms gc_count heap utc frame simulation_ns chunks"));
+  for (int i=0;i<960;i++)
+    add(lap,S_(fmt("%d 50 50 0 10 0 0 1 123 %d %d 0",i==162 ? 277000000 : 1000,i,i==162 ? 273000000 : 1)));
+  J measured=station_lap(lap,100);
+  expect(num(measured,"worst_frame")==162 && len(field(measured,"events"))==1);
+  expect(eq(s(item(field(measured,"events"),0),"phase"),"simulation"));
+  rejects(json_array_remove(lap,960);station_lap(lap,100));
+  rejects(json_array_set(lap,2,at(lap,1));station_lap(lap,100));
   rejects(json_array_remove(rows,359);stall_trace(rows,100));
   rejects(json_array_remove(rows,361);stall_trace(rows,100));
   rejects(json_array_set(rows,1,at(rows,0));stall_trace(rows,100));
