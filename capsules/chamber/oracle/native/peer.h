@@ -8,6 +8,7 @@ static J peer_endpoint(T log, bool host, bool candidate, bool pipe, bool aero) {
   T here_=NULL;
   int adapter=0,poses=0,joined=0,logins=0,feeds=0,stopped=0,ledger=0,row=0;
   bool ok=true;
+  int machine=0;
   char *cursor=fmt("%s",log),*line;
   while ((line=strsep(&cursor,"\n"))) {
     if (eq(line,"BORON_READY client")) adapter++;
@@ -25,6 +26,17 @@ static J peer_endpoint(T log, bool host, bool candidate, bool pipe, bool aero) {
       need(host && here_ && !row && eq(line,pipe ? "FEED pipe 1" : "FEED chest 1"),"wrong source");
       feeds++;
     }
+    if (prefix(line,"MACHINE ")) {
+      need(host && pipe && feeds==1 && row<3 && !stopped,"unexpected machine observation");
+      if (eq(line,"MACHINE top 1")) {
+        need(!machine && !row,"duplicate or late machine injection");
+        machine=1;
+      } else {
+        need(machine==1,"missing injection or duplicate machine delivery");
+        if (!eq(line,"MACHINE input 1 other 0 moving 0")) ok=false;
+        machine=2;
+      }
+    }
     if (prefix(line,"TRANSFER ")) {
       need(here_ && feeds==(int)host && !stopped && row<3,"out of order peer observation");
       if (!eq(line,expected[host][row])) ok=false;
@@ -39,6 +51,7 @@ static J peer_endpoint(T log, bool host, bool candidate, bool pipe, bool aero) {
   }
   need(joined==1 && logins==(int)host && row==3 && ledger==(int)host && stopped==(int)host,
        "missing peer, inventory, conservation or shutdown witness");
+  need(machine==(host && pipe ? 2 : 0),"missing top-fed machine transfer");
   need(adapter==(int)candidate && poses==(int)aero,"wrong mod witnesses");
   return O("chest",S_(here_),"log_sha256",S_(hash(log)),"matched",B(ok));
 }
@@ -66,7 +79,7 @@ static J peer_transfer(void) {
     need(eq(s(field(pair_,"host"),"chest"),s(field(pair_,"guest"),"chest")),"peers saw different chests");
     set(arms,id,pair_);
   }
-  return O("scope",S_(silver ? "Silver chest round trip" : "Mango pipe and chest round trip"),
+  return O("scope",S_(silver ? "Silver chest round trip" : "Mango pipe-fed chest round trip and macerator input"),
            "candidate_sha256",S_(slice(inputs,64)),"inputs",S_(hash(inputs)),"aero",B(aero),
            "arms",arms,"verdict",S_(status(result)));
 }

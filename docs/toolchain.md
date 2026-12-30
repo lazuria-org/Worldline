@@ -470,10 +470,14 @@ the three observations at both ends, the empty cursor, four moves with
 zero conservation violations, activation witnesses and a clean host stop.
 A local inventory prediction alone cannot satisfy these checks.
 
-Mango feeds the chest through two transport pipes. Silver starts with a
-direct deposit. These observations cover one guest and one chest per run.
-They do not exercise a routed network, a processing machine or concurrent
-writers. Retain the raw logs privately to rejudge the same run.
+Mango feeds the chest through two transport pipes. A second pair feeds
+one ore through the top of an unpowered macerator during the same visit.
+The host must observe one unit in the input, no other occupied slot and
+nothing left in the two pipes before the guest finishes. A chest-only
+Mango log cannot satisfy this check. Silver starts with a direct chest
+deposit. These observations cover one connected guest. They do not test
+power, processing, a routed network or concurrent writers. Retain the
+raw logs privately to rejudge the same run.
 
 ## Replaying travel stalls
 

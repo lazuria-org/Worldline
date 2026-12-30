@@ -22,11 +22,17 @@ static void check_case(bool ok, T file, int line) {
   } while (0)
 static void check_peer(void) {
   T host="[host] BoronTrial [/127.0.0.1:1234] logged in with entity id 3\nPEER joined\n"
-         "PEER fixture 1 65 2\nFEED pipe 1\nTRANSFER stocked 1 0 0\nTRANSFER taken 0 1 0\n"
+         "PEER fixture 1 65 2\nFEED pipe 1\nMACHINE top 1\nMACHINE input 1 other 0 moving 0\n"
+         "TRANSFER stocked 1 0 0\nTRANSFER taken 0 1 0\n"
          "TRANSFER returned 1 0 0\n[host] conservation moves=4 violations=0 crafts=0 items=10\n"
          "[host] Stopped\n";
   expect(truth(field(peer_endpoint(host,true,false,true,false),"matched")));
   rejects(peer_endpoint(host,true,false,false,false));
+  T misplaced=fmt("%.*s%s%s",(int)(strstr(host,"MACHINE input")-host),host,
+                  "MACHINE input 0 other 1 moving 0\n",strstr(host,"TRANSFER stocked"));
+  expect(!truth(field(peer_endpoint(misplaced,true,false,true,false),"matched")));
+  T omitted=fmt("%.*s%s",(int)(strstr(host,"MACHINE top")-host),host,strstr(host,"TRANSFER stocked"));
+  rejects(peer_endpoint(omitted,true,false,true,false));
   rejects(peer_endpoint(strstr(host,"PEER joined"),true,false,true,false));
   T body="BORON_READY client\nPEER connected\nPEER opening -1 67 2\n"
          "TRANSFER received 1 0 0\nTRANSFER confirmed 0 1 0\nTRANSFER settled 1 0 0\n";
