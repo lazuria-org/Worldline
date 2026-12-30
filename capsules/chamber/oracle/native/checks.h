@@ -403,8 +403,14 @@ static void run_checks(void) {
   expect(num(stats,"at_least_50ms")==2 && num(stats,"median_ns")==40000000 &&
          num(stats,"p99_ns")==80000000 && num(stats,"busy_ns")==171000000);
   rejects(trip_summary(travel,0));
-  rejects(trip_trace("Starting Minecraft server on 127.0.0.1:29821\nEXPEDITION meter pk\nEXPEDITION ready 2 320 seed=173\n",false,2,173,A()));
-  rejects(trip_trace("Starting Minecraft server on 127.0.0.1:29821\nEXPEDITION meter pk\nEXPEDITION ready 4 320 seed=173\nSTEP 1 10 0\n",false,4,173,A()));
+  rejects(trip_trace("Starting Minecraft server on 127.0.0.1:29821\nEXPEDITION meter pk\nEXPEDITION ready 2 320 seed=173\n",false,2,173,A(),2,NULL));
+  rejects(trip_trace("Starting Minecraft server on 127.0.0.1:29821\nEXPEDITION meter pk\nEXPEDITION ready 4 320 seed=173\nSTEP 1 10 0\n",false,4,173,A(),4,NULL));
+  TripMeter measured={0};
+  trip_sample(&measured,"SAMPLE 0 19 8000000 44000000 123",30000000);
+  expect(measured.total_gc==19 && measured.peak_heap==44000000 && measured.gc_windows==1);
+  rejects(trip_meter(measured,"Copy",50000000));
+  rejects(trip_sample(&measured,"SAMPLE 0 19 8000000 44000000 123",30000000));
+  rejects(trip_trace("Starting Minecraft server on 127.0.0.1:29821\nEXPEDITION meter pk\nOBSERVE lanes=1 gc=Copy processors=6\n",false,50,173,A(),50,"G1 Young Generation"));
   check_catalog();
   check_archive();
   check_evidence();

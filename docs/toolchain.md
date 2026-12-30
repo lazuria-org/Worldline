@@ -498,7 +498,8 @@ and concurrent writers. Retain the raw logs privately to rejudge the run.
     ./wl expedition /private/expedition --out /private/travel.json
 
 Use the output directory of `./boron expedition`. Keep the input hashes
-and all eight logs together. Two and four scripted clients each travel
+and all logs for one profile together. The default profile uses eight
+logs. Two and four scripted clients each travel
 320 blocks over fresh terrain, once per seed and arm. The official
 dedicated server runs with Java 8 on loopback. Separate local worlds
 use seeds 173 and -173. The runner sets the starting positions before
@@ -514,6 +515,30 @@ effective rate over elapsed wall time, including pacing. `comparable`
 describes the paired workload. A faster result still needs interpretation
 and repetition. This command makes no claim about rendered frames or
 the equality of all blocks in populated worlds.
+
+The same judge reads the following additional profiles. The runner
+records the profile in the input manifest. Older default traces without
+a profile or diagnostics retain their original report format.
+
+| Boron command | Workload | Expected comparison |
+| --- | --- | --- |
+| `./boron expedition 8` | Eight independent routes on both seeds | Original and Classic, 2,080 fresh chunks per run |
+| `./boron expedition 50` | Fifty guests on seed 173, first together and then separated | Original and Classic, 260 and 13,000 fresh chunks respectively |
+| `./boron expedition gc` | Four independent routes on seed -173 with Flight Recorder | Classic under Serial GC and G1, 1,040 fresh chunks each |
+
+For the larger groups, both arms use G1 and a 2 to 6 GiB heap. The
+collector comparison keeps the default 1 GiB to 2,300 MiB heap.
+`terrain_lanes` counts distinct strips of generated terrain. The
+collector comparison uses `serial` and `g1` in place of `control` and
+`candidate`. The judge checks the reported collector, six visible
+processors, lane count and one ordered diagnostic sample per tick.
+`peak_heap_bytes` is the highest sampled JVM heap use, including
+the guests. The samples track tick thread CPU and collector time
+in a window that includes pacing before the tick. The largest GC
+window and the slowest tick may be different. Check for clock jumps
+before aligning a flight recording with UTC tick timestamps. A VM can
+adjust its clock during a run. Tick durations and elapsed time use a
+monotonic clock. Keep recordings and logs out of Git.
 
 ## Replaying travel stalls
 
